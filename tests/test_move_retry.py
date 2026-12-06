@@ -84,5 +84,27 @@ def test_retry_waits_for_visible_wrists():
 
 def test_seat_guidance():
     assert ps.seat_guidance(0.86) is None
-    assert "back" in ps.seat_guidance(0.40)            # standing next to the arm (2026-12-06 failed start)
+    assert "back" in ps.seat_guidance(0.40)
     assert "closer" in ps.seat_guidance(1.20)
+    assert "sit down" in ps.seat_guidance(0.48, standing=True)   # standing in front of the chair (2026-12-06)
+    assert ps.seat_guidance(0.86) == ps.seat_guidance(0.86)       # stable text: no per-frame repeats
+
+
+def test_is_standing():
+    sit = {"l_sho": np.array([0, 1, 0.30]), "r_sho": np.array([0.3, 1, 0.30]),
+           "l_knee": np.array([0, 0.6, -0.20]), "r_knee": np.array([0.3, 0.6, -0.20])}
+    stand = {**sit, "l_sho": np.array([0, 1, 0.75]), "r_sho": np.array([0.3, 1, 0.75])}
+    assert not ps.is_standing(sit) and ps.is_standing(stand)
+
+
+def test_steady_body_survives_missing_keypoint_frames():
+    w = FakeWatcher(hide_until=0)
+    try:
+        time.sleep(0.8)
+        with w.lock:                                   # latest frame lacks r_sho (the 2026-12-06 crash)
+            t, p = w.hist[-1]
+            w.hist[-1] = (t, {k: v for k, v in p.items() if k != "r_sho"})
+        b = ps.steady_body(w, ("l_sho", "r_sho"), window_s=1.0, timeout_s=2.0)
+    finally:
+        w.stop.set()
+    assert b is not None and "r_sho" in b.points

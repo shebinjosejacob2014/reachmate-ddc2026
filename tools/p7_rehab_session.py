@@ -18,7 +18,7 @@ Start: arm idle; calibration check with the tag (refuses if > 10 mm off). End: b
 Per-rep CSV in logs/sessions/.
 """
 import argparse
-from typing import Optional
+from typing import Optional, Sequence
 import csv
 import os
 import sys
@@ -57,6 +57,8 @@ EARLY_TOUCH_S = 0.3        # a "touch" sooner than this after REACH is not a rea
 PATH_CLEAR_WAIT_S = 15.0             # arm settling after arrival would inflate the touch baseline
 SEAT_RANGE_M = (0.72, 1.00)    # training shoulder to arm base: usable seating (targets found in sim 0.80-0.92)
 SEAT_GOOD_M = 0.86
+SEAT_REPEAT_S = 8.0            # repeat the same seat instruction at most this often
+STANDING_SHO_KNEE_M = 0.65     # shoulder height above the knees: seated ~0.45-0.55 m
 MOVE_RETRY_S = 120.0           # gentle-stop retries for one move: time budget (5 instant retries burned in 0.3 s)
 RETRY_SETTLE_S = 1.0
 SEEN_HOLD_S = 1.0
@@ -184,26 +186,41 @@ def move_to(s, w, target, lim, name: str) -> bool:
     return False
 
 
-def seat_guidance(sho_dist_m: float) -> Optional[str]:
-    """None when the training shoulder is at a usable distance from the arm base, else a spoken instruction."""
+def seat_guidance(sho_dist_m: float, standing: bool = False) -> Optional[str]:
+    """None when seated at a usable distance from the arm base, else a short spoken instruction (no numbers that
+    change every frame - the instruction is only repeated when its meaning changes)."""
     lo, hi = SEAT_RANGE_M
+    if standing:
+        return "Please sit down in the chair, facing the arm"
     if sho_dist_m < lo:
-        return f"Please sit in the chair - you are too close to the arm (move about {100 * (SEAT_GOOD_M - sho_dist_m):.0f} cm back)"
+        return "Please move the chair back from the arm a little"
     if sho_dist_m > hi:
-        return f"Please move the chair about {100 * (sho_dist_m - SEAT_GOOD_M):.0f} cm closer to the arm"
+        return "Please move the chair a little closer to the arm"
     return None
+
+
+def is_standing(p: dict) -> bool:
+    """Shoulders far above the hips' height band of a seated person: hip-to-shoulder height > 0.65 m means the knees
+    are not bent under the trunk, i.e. standing (seated trunk ~0.45-0.55 m, standing adds the thigh)."""
+    if not all(k in p for k in ("l_sho", "r_sho", "l_knee", "r_knee")):
+        return False
+    sho_z = (p["l_sho"][2] + p["r_sho"][2]) / 2
+    knee_z = (p["l_knee"][2] + p["r_knee"][2]) / 2
+    return sho_z - knee_z > STANDING_SHO_KNEE_M
 
 
 def wait_seated(w, side: str, timeout_s: float) -> bool:
     """Patient seated at a usable distance (2 s steady) before the reach is measured; spoken guidance meanwhile."""
     sk = f"{side}_sho"
-    t_end, last, t_ok = time.monotonic() + timeout_s, None, None
+    t_end, last, t_ok, t_said = time.monotonic() + timeout_s, None, None, 0.0
     while time.monotonic() < t_end:
         now = time.monotonic()
-        pts = [p[sk] for t, p in w.history() if t >= now - 1.0 and sk in p]
+        recent = [p for t, p in w.history() if t >= now - 1.0 and sk in p]
+        pts = [p[sk] for p in recent]
         if len(pts) >= 10:
             d = float(np.linalg.norm(np.median(pts, axis=0)[:2]))
-            msg = seat_guidance(d)
+            standing = sum(is_standing(p) for p in recent) > len(recent) / 2
+            msg = seat_guidance(d, standing)
             if msg is None:
                 t_ok = t_ok or now
                 if now - t_ok >= 2.0:
@@ -211,14 +228,35 @@ def wait_seated(w, side: str, timeout_s: float) -> bool:
                     return True
             else:
                 t_ok = None
-                if msg != last:
+                if msg != last or now - t_said > SEAT_REPEAT_S:
                     log.info(">>> %s", msg)
-                    last = msg
-        elif last != "none":
+                    log.info("seat: training shoulder %.0f cm from the arm base%s", 100 * d,
+                             " (standing)" if standing else "")
+                    last, t_said = msg, now
+        elif last != "none" or now - t_said > SEAT_REPEAT_S:
             log.info(">>> Please sit in the chair facing the arm")
-            last = "none"
+            last, t_said = "none", now
         time.sleep(0.3)
     return False
+
+
+def steady_body(w, need: Sequence[str], window_s: float = 2.0, timeout_s: float = 20.0):
+    """Body from the per-key median of the last window_s (one frame can miss a keypoint); waits with a prompt."""
+    from reach_hand import Body3D
+    t_end, said = time.monotonic() + timeout_s, False
+    while time.monotonic() < t_end:
+        now = time.monotonic()
+        recent = [p for t, p in w.history() if t >= now - window_s]
+        keys = {k for p in recent for k in p}
+        pts = {k: np.median([p[k] for p in recent if k in p], axis=0) for k in keys
+               if sum(1 for p in recent if k in p) >= 5}
+        if all(k in pts for k in need):
+            return Body3D(points=pts)
+        if not said:
+            log.info(">>> Please face the arm and keep still for a moment")
+            said = True
+        time.sleep(0.3)
+    return None
 
 
 def wait_wrists_seen(w, hold_s: float, timeout_s: float) -> bool:
@@ -331,7 +369,9 @@ def finish_initialiser(s, w, a, p7, lim, S, H, seeds, ranges, allow_empty=False)
     if not wait_rest(w, REST_TIMEOUT_S):
         raise SystemExit("hands never back at rest")
     center = [float(v) for v in p7["reach_targets"]["center"]]
-    b = w.body()
+    b = steady_body(w, ("l_sho", "r_sho"))
+    if b is None:
+        raise SystemExit("shoulders not visible to the camera - check the view")
     log.info(">>> Preparing your targets...")
     t_s = time.monotonic()
     tg = hand_init.workspace_targets(S, H, b.points["l_sho"], b.points["r_sho"], b, [center] + seeds, ranges, lim,

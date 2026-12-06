@@ -400,6 +400,7 @@ def workspace_targets(S, H, l_sho, r_sho, body_rest, seeds, ranges, lim, log, n:
 REACH_TRIALS = 3
 REACH_WINDOW_S = 8.0
 REACH_EXTRA_TRIES = 2
+HAND_SEEN_WAIT_S = 20.0        # wait this long for the hand to become visible (does not use up reach attempts)
 REACH_MOVE_M = 0.15            # palm must leave its resting spot by this much to count as a reach
 MIN_ELEV_DEG = -35.0           # palm not far below the shoulder (a hand on the knee is ~-60)
 REACH_SANE_M = (0.30, 0.70)    # shoulder-to-palm distance accepted as a measured reach
@@ -419,15 +420,22 @@ def camera_reach(w, side: str, log, trials: int = REACH_TRIALS):
     wk, ek, sk = f"{side}_wrist", f"{side}_elbow", f"{side}_sho"
     side_name = "left" if side == "l" else "right"
     points, shoulders = [], []
-    attempts = 0
+    attempts, waited = 0, 0.0
     while len(points) < trials and attempts < trials + REACH_EXTRA_TRIES:
         attempts += 1
         now = time.monotonic()
         rest = [_palm(p, side) for t, p in w.history() if t >= now - 1.0 and wk in p and ek in p]
-        if not rest:
-            log.warning("cannot see the %s hand at rest - check the camera view", side_name)
+        if not rest:                                   # waiting for the hand does not use up an attempt
+            attempts -= 1
+            waited += 1.0
+            if waited > HAND_SEEN_WAIT_S:
+                log.warning("the %s hand was not visible for %.0f s", side_name, waited)
+                break
+            if int(waited) % 8 == 1:
+                log.info(">>> Please rest your %s hand on your lap where the camera can see it", side_name)
             time.sleep(1.0)
             continue
+        waited = 0.0
         rest_palm = np.median(rest, axis=0)
         log.info(">>> Reach your %s hand toward the gripper as far as is comfortable, then back to your lap (%d/%d)",
                  side_name, len(points) + 1, trials)
