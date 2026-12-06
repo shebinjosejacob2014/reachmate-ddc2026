@@ -18,6 +18,7 @@ Start: arm idle; calibration check with the tag (refuses if > 10 mm off). End: b
 Per-rep CSV in logs/sessions/.
 """
 import argparse
+from typing import Optional
 import csv
 import os
 import sys
@@ -54,6 +55,8 @@ SETTLE_S = 2.0
 INIT_TRIES = 3
 EARLY_TOUCH_S = 0.3        # a "touch" sooner than this after REACH is not a reaction (rep 2 earlier: 0.07 s)
 PATH_CLEAR_WAIT_S = 15.0             # arm settling after arrival would inflate the touch baseline
+SEAT_RANGE_M = (0.72, 1.00)    # training shoulder to arm base: usable seating (targets found in sim 0.80-0.92)
+SEAT_GOOD_M = 0.86
 MOVE_RETRY_S = 120.0           # gentle-stop retries for one move: time budget (5 instant retries burned in 0.3 s)
 RETRY_SETTLE_S = 1.0
 SEEN_HOLD_S = 1.0
@@ -181,6 +184,43 @@ def move_to(s, w, target, lim, name: str) -> bool:
     return False
 
 
+def seat_guidance(sho_dist_m: float) -> Optional[str]:
+    """None when the training shoulder is at a usable distance from the arm base, else a spoken instruction."""
+    lo, hi = SEAT_RANGE_M
+    if sho_dist_m < lo:
+        return f"Please sit in the chair - you are too close to the arm (move about {100 * (SEAT_GOOD_M - sho_dist_m):.0f} cm back)"
+    if sho_dist_m > hi:
+        return f"Please move the chair about {100 * (sho_dist_m - SEAT_GOOD_M):.0f} cm closer to the arm"
+    return None
+
+
+def wait_seated(w, side: str, timeout_s: float) -> bool:
+    """Patient seated at a usable distance (2 s steady) before the reach is measured; spoken guidance meanwhile."""
+    sk = f"{side}_sho"
+    t_end, last, t_ok = time.monotonic() + timeout_s, None, None
+    while time.monotonic() < t_end:
+        now = time.monotonic()
+        pts = [p[sk] for t, p in w.history() if t >= now - 1.0 and sk in p]
+        if len(pts) >= 10:
+            d = float(np.linalg.norm(np.median(pts, axis=0)[:2]))
+            msg = seat_guidance(d)
+            if msg is None:
+                t_ok = t_ok or now
+                if now - t_ok >= 2.0:
+                    log.info("seated: training shoulder %.0f cm from the arm base", 100 * d)
+                    return True
+            else:
+                t_ok = None
+                if msg != last:
+                    log.info(">>> %s", msg)
+                    last = msg
+        elif last != "none":
+            log.info(">>> Please sit in the chair facing the arm")
+            last = "none"
+        time.sleep(0.3)
+    return False
+
+
 def wait_wrists_seen(w, hold_s: float, timeout_s: float) -> bool:
     """Both wrists seen in every frame of the last hold_s (e.g. after the arm hid one from the camera)."""
     t_end, said = time.monotonic() + timeout_s, False
@@ -217,6 +257,8 @@ def run_initialiser(s, w, a, p7, lim):
     if not move_to(s, w, home, lim, "init_home"):              # retracted: room for the outstretched hand
         raise SystemExit("could not reach the retracted start pose (init_home)")
     if a.init_mode == "camera":                      # default: arm stays at init_home, camera measures the reach
+        if not wait_seated(w, side, REST_TIMEOUT_S):
+            raise SystemExit("nobody seated at the right distance from the arm - check the chair and the camera view")
         log.info(">>> Hands in your lap for a moment")
         wait_rest(w, REST_TIMEOUT_S)
         S, H, measured = hand_init.camera_reach(w, side, log)

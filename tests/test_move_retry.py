@@ -80,3 +80,9 @@ def test_retry_waits_for_visible_wrists():
         w.stop.set()
     assert len(s.calls) == 2
     assert s.calls[1] - s.calls[0] >= ps.RETRY_SETTLE_S + ps.SEEN_HOLD_S - 0.1
+
+
+def test_seat_guidance():
+    assert ps.seat_guidance(0.86) is None
+    assert "back" in ps.seat_guidance(0.40)            # standing next to the arm (2026-12-06 failed start)
+    assert "closer" in ps.seat_guidance(1.20)
