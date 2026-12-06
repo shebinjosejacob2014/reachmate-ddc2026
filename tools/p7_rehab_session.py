@@ -54,6 +54,10 @@ SETTLE_S = 2.0
 INIT_TRIES = 3
 EARLY_TOUCH_S = 0.3        # a "touch" sooner than this after REACH is not a reaction (rep 2 earlier: 0.07 s)
 PATH_CLEAR_WAIT_S = 15.0             # arm settling after arrival would inflate the touch baseline
+MOVE_RETRY_S = 120.0           # gentle-stop retries for one move: time budget (5 instant retries burned in 0.3 s)
+RETRY_SETTLE_S = 1.0
+SEEN_HOLD_S = 1.0
+MIN_SEEN_FRAMES = 15
 REST_TIMEOUT_S = 180.0        # waits this long for the patient to sit / rest the hands (arm still)
 REMIND_S = 10.0
 PATH_SAMPLES = 40
@@ -129,7 +133,10 @@ def wait_touch(s, det, timeout_s: float):
 
 def move_to(s, w, target, lim, name: str) -> bool:
     """Plan from the measured pose, check model + body, stream; on a gentle stop wait for rest and retry."""
-    for attempt in range(5):
+    t_budget = time.monotonic() + MOVE_RETRY_S
+    attempt = 0
+    while time.monotonic() < t_budget:
+        attempt += 1
         if not wait_rest(w, REST_TIMEOUT_S):
             log.error("%s: hands never at rest", name)
             return False
@@ -165,7 +172,27 @@ def move_to(s, w, target, lim, name: str) -> bool:
             log.error("%s: fault %s", name, s.status().fault)
             return False
         log.warning("%s: gentle stop (%s) - waiting for rest, then continuing (attempt %d)", name,
-                    s.status().stop_reason, attempt + 1)
+                    s.status().stop_reason, attempt)
+        time.sleep(RETRY_SETTLE_S)            # fresh frames only: the stop must not be judged on old history
+        if not wait_wrists_seen(w, SEEN_HOLD_S, REST_TIMEOUT_S):
+            log.error("%s: hands not visible to the camera after the stop", name)
+            return False
+    log.error("%s: could not complete the move within %.0f s of retries", name, MOVE_RETRY_S)
+    return False
+
+
+def wait_wrists_seen(w, hold_s: float, timeout_s: float) -> bool:
+    """Both wrists seen in every frame of the last hold_s (e.g. after the arm hid one from the camera)."""
+    t_end, said = time.monotonic() + timeout_s, False
+    while time.monotonic() < t_end:
+        now = time.monotonic()
+        recent = [p for t, p in w.history() if t >= now - hold_s]
+        if len(recent) >= MIN_SEEN_FRAMES and all("l_wrist" in p and "r_wrist" in p for p in recent):
+            return True
+        if not said:
+            log.info(">>> Hands in your lap and keep them still, so the camera can see both")
+            said = True
+        time.sleep(0.2)
     return False
 
 
