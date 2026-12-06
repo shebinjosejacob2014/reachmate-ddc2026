@@ -10,7 +10,7 @@ from preflight_check import pose_problems  # noqa: E402
 
 REST_MARGIN_DEG = 8.0               # poses the arm sits in for a long time (brake creep of ~3 deg seen)
 MARGIN_DEG = 4.0                    # everything else: more than the preflight's 3 deg
-REST_POSES = {"night_park_tag", "night_park_down"}
+REST_POSES = {"night_park_tag", "night_park_down", "night_park_flip"}
 HAND_ONLY = {"night_home"}          # reachable by hand only, never commanded
 
 
