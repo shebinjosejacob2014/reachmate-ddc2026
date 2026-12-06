@@ -1,33 +1,256 @@
-# ReachMate - adaptive robotic reach-rehab coach
+# ReachMate – an adaptive robotic reach coach for stroke rehabilitation
 
-D-Robotics Hackathon 2026 (Shanghai). Upper-limb reach training for stroke rehabilitation: a robot arm presents
-targets in 3D around a seated patient, the patient reaches and touches the gripper, and an adaptive coach keeps
-every target at the edge of what the patient can do cleanly.
+**D-Robotics Developer Competition 2026 (DDC2026), Shanghai** · Hardware: AIRBOT P7 arm + G2P gripper ·
+Orbbec Gemini 336L RGB-D camera · **D-Robotics RDK S100P** (all perception, planning and control on board, no cloud)
 
-## Hardware
-- AIRBOT P7 arm + G2P gripper (gRPC SDK `arm_p7_sdk`)
-- Orbbec Gemini 336L RGB-D camera, one fixed camera, calibrated to the arm (arm-mesh ICP + ArUco tag)
-- D-Robotics RDK S100P: everything runs on-board, no cloud
+> A robot arm presents targets in 3D around a seated stroke survivor. The patient reaches and touches the gripper.
+> A Bayesian coach keeps every target at the edge of what the patient can do *cleanly* – without trunk or shoulder
+> compensation – and measures every reach in 3D. 8 complete live sessions on site: **90 of 96 touches, 0 emergency stops.**
 
-## What it does
-1. **Measures the patient's reach with the camera** (the arm stays still): 3 forward reaches, furthest palm point.
-2. **Finds safe 3D targets** around that reach (60-115 % of reach, left/right/up/down), checking IK, facing,
-   self-collision and keep-out zones around the body; the search runs on all 6 CPU cores.
-3. **Adaptive core** (`adapt_core.py`, `reach_model.py`): a Bayesian reach model per direction; warm-up ->
-   baseline -> training at the patient's 80 % success point -> re-test on the *same* targets as the baseline.
-   Trunk-lean compensation makes a touch not count; no target repeats within 3 reps.
-4. **Touch detection** from joint efforts (`touch_detect.py`), smooth jerk-limited servo streaming
-   (`servo_traj.py`, `servo_stream.py`), gentle stops instead of e-stops, preflight checks.
-5. **Movement quality** from 3D keypoints (`movement_quality.py`): smoothness (SPARC), corrections,
-   elbow/shoulder angles, trunk lean, shoulder hiking; quality drops trigger a short rest and easier targets.
-6. **On-board AI**: YOLO11n-pose and YOLO11n-seg on the BPU, segmentation + depth -> 3D body point cloud
-   (`person_seg.py`, `body_cloud.py`, `body_monitor.py`); see `reports/RDK_vs_RaspberryPi.md`.
-7. **Live screen with voice** (`tools/live_server.py`, `tools/live_page.html`).
+---
 
-## Run (on the RDK)
+## 1. Who we help and the problem we solve
+
+**Target users:** stroke survivors in upper-limb rehabilitation (sub-acute and chronic), and the therapists who
+supervise them – in rehab wards, community centres and, later, at home.
+
+**The problem**
+
+| Fact | Figure | Source |
+|---|---|---|
+| New strokes per year in China | ≈ 4.2 million | GBD 2023, via China stroke statistics (research notes) |
+| People living with stroke in China | ≈ 28.8 million | GBD 2019, *Mil Med Res* 2023 (s40779-023-00463-x) |
+| Survivors with lasting impairment | ≈ 3 in 4 | China Stroke Report, as quoted by Chinese media (secondary) |
+| Arm repetitions in a typical therapy session | ≈ 32 | Lang et al., *Arch Phys Med Rehabil* 2009 (US data) |
+| Rehabilitation therapists per 100,000 people (China, 2024) | ≈ 3.6 (2025 target: 12) | China Daily, 2025-03-06 (secondary) |
+
+Recovery of reaching needs many guided, *challenging* repetitions; research also shows that raw repetition count alone
+does not help unless difficulty keeps pace with the patient (dose-response RCT, NCT01146379). Therapists cannot
+supervise every repetition, and fixed exercises are quickly too easy or too hard.
+
+**The specific task:** seated reach-and-touch training of the affected arm – reaching to targets at different
+distances, left/right and up/down – with the difficulty adapted every repetition and compensation detected
+(trunk lean, shoulder hiking), as therapists do by eye.
+
+---
+
+## 2. How it works – perception → decision → execution
+
 ```
-python tools/live_server.py &                     # live screen on :8080
-python tools/p7_rehab_session.py --init-hand left --reps 12 --shadow --demo --patient demo --yes
-python tools/sim_session.py --demo                # full session against a simulated arm + patient
+ Orbbec Gemini 336L (RGB + depth, 30 fps)
+        │
+        ▼
+ RDK S100P ─ BPU ─ YOLO11n-pose (17 keypoints)  ─┐
+          │      └ YOLO11n-seg (person mask)    ─┼─► depth fusion ─► 3D body (keypoints + body point cloud)
+          │                                       │
+          ├ CPU ─ calibration self-check (ArUco tag on the gripper vs arm kinematics)
+          ├ CPU ─ seat check · camera-measured reach · 3D target search (6 cores in parallel)
+          ├ CPU ─ adaptive coach (Bayesian reach model per direction) · movement-quality analysis
+          ├ CPU ─ 50 Hz jerk-limited servo streaming · safety guards · touch detection from joint efforts
+          └ web ─ live screen + coach voice (served by the board)
+        │
+        ▼
+ AIRBOT P7 arm (gRPC SDK arm_p7_sdk 1.2.8) – gripper presented facing the patient
+```
+
+### What the RDK S100P does
+- **BPU:** runs body pose and person segmentation on every camera frame (2.6 ms each).
+- **CPU (6 × Cortex-A78AE):** depth fusion into a 3D body, calibration check, target search in parallel on all
+  cores, the adaptive coach, movement analysis, 50 Hz arm streaming and all safety checks.
+- **Web server:** the live screen (camera with skeleton and target, 3D reach map, current move, movement quality,
+  on-board load) and the voice, viewed from any browser.
+
+### A session, step by step
+1. **Preflight** – arm state, joint margins, brake creep; refuses (never e-stops) if anything is off.
+2. **Calibration self-check** – the ArUco tag on the gripper must be within 10 mm of where the arm's kinematics and
+   the camera calibration predict; otherwise the session refuses (catches a bumped camera).
+3. **Seat check** – waits until the patient is seated (standing is detected) with the training shoulder 85–110 cm
+   from the arm base, with spoken guidance.
+4. **Reach measurement** – the patient reaches 3 times; the camera measures the comfortable reach (the arm stays
+   still). Reaches only count if the palm leaves its rest position and is not far below the shoulder.
+5. **3D target search** – a dense grid around the patient (60–115 % of the reach, azimuth ±50°, elevation ±30°),
+   each candidate checked for inverse kinematics with the gripper *facing the patient*, joint limits and margins,
+   self-collision, keep-out zones around head/torso/forearms/thighs, and a smooth route. Runs on 6 cores.
+6. **Adaptive training** – warm-up → baseline probes → training at the patient's **80 % success point** with
+   probes at 50 % → **re-test on exactly the baseline targets**. Each direction has its own Bayesian (Psi-style)
+   model of P(clean touch | distance). A touch with trunk lean beyond the gate (5 cm, tightening to 3 cm) is
+   **not counted**. No target repeats within 3 reps; directions rotate.
+7. **Touch** – detected from the arm's joint efforts (axial force via the Jacobian, rising-edge detector), no extra
+   sensor; touches faster than 0.3 s after the cue are ignored as not reactions.
+8. **Feedback** – "Sit back" (trunk lean), "Relax your shoulder" (shoulder hiking > 4 cm), "Keep your wrist in your
+   lap" after each touch, level-ups, personal bests; if movement quality drops (slower, less smooth, more lean),
+   a 10 s rest and two easier targets.
+9. **Report** – per direction: start vs now vs best; same-target start-vs-end table; movement quality.
+
+### Safety design (prototype level)
+- Smooth S-curve (jerk-limited) setpoints, speed-aware tracking limits, shadow mode: model violations cause a
+  **gentle stop** (decelerate and hold), never an e-stop from our code; the hardware e-stop stays available.
+- Body-aware: every planned path is checked against the patient's 3D keypoint capsules (≥ 10 cm); moves wait or
+  stop if a hand leaves the lap, a wrist is hidden, or the path is blocked, and resume when clear.
+- BPU body monitor (monitor only for now): the closest *real body surface* (segmentation + depth) to the arm is
+  logged for every move.
+- Stop at any time: the page's **Stop session** button (or Ctrl-C) brakes the arm where it is.
+
+---
+
+## 3. What was built on site vs before the event
+
+**Before the event (existing foundation):** project plan and research (clinical robotic reach training,
+single-camera hand localisation, competition strategy – `research_notes/`, `reports/`), and a pose-model wrapper
+(`pose.py`, BPU YOLO11n-pose). Earlier prototypes for a different setup are not part of this repository.
+
+**Built on site (2026-12-05 → 12-07), all on the real hardware:**
+
+| Area | On-site additions |
+|---|---|
+| Arm bring-up | P7 kinematics/IK, motion planning checks, guards, gravity-compensation tool, park poses, brake-creep handling |
+| Calibration | arm-mesh ICP + ArUco tag combined fit (3.2 mm median), automatic tag self-check at every start |
+| Touch | effort-based axial touch detector, live touch preview tool, replay tools |
+| Motion | 50 Hz servo streaming with jerk-limited S-curves, gentle stops, shadow mode, preflight |
+| Patient | seat check (standing detection), camera-measured reach, 3D target search on 6 cores, keep-out zones |
+| Coach | Bayesian reach model, adaptive core (phases, 80 % point, probes, same-target re-test, demo mode, no repeats), compensation gating, quality-drop rest |
+| Measurement | movement quality (SPARC smoothness, corrections, elbow/shoulder angles, trunk lean, shoulder hiking), robust trunk-lean filter |
+| On-board AI | BPU person segmentation + depth body cloud, RDK load monitor, benchmark vs Raspberry Pi |
+| Experience | live web screen (3D reach map, current-move stepper, pill controls, full screen, New session / Clear history / Stop), recorded voice clips |
+| Verification | simulator of arm + patient, 269 automated tests, session logs and per-rep 3D recordings |
+
+### Team contributions
+| Member | Role and contributions |
+|---|---|
+| _[name – team leader]_ | _[fill in]_ |
+| _[name]_ | _[fill in]_ |
+
+---
+
+## 4. Results – how we prove it works
+
+### Live sessions on the real arm (2026-12-06, 12 reps each, shadow mode)
+| Session | Touches | Clean success | Mean reaction | E-stops |
+|---|---|---|---|---|
+| 06:35 | 12/12 | 90 % | 2.84 s | 0 |
+| 06:59 | 10/12 | 80 % | 2.72 s | 0 |
+| 08:20 | 11/12 | 70 % | 2.96 s | 0 |
+| 08:45 | 12/12 | 100 % | 2.52 s | 0 |
+| 08:57 | 9/12 | 60 % | 2.86 s | 0 |
+| 09:04 | 12/12 | 100 % | 2.90 s | 0 |
+| 09:10 | 12/12 | 100 % | 3.02 s | 0 |
+| 10:09 | 12/12 | 90 % | 2.95 s | 0 |
+| **Total** | **90/96 (94 %)** | | | **0** |
+
+"Clean" = touched without trunk compensation. Logs: `logs/sessions/` on the board.
+
+### On-board performance (RDK S100P, measured)
+| Stage | Result |
+|---|---|
+| YOLO11n-pose on the BPU | 2.65 ms per frame (p95 2.83 ms) |
+| YOLO11n-seg on the BPU | 2.56 ms per frame |
+| 3D body point cloud (CPU) | 12–14 ms |
+| Full pipeline together (camera + pose + seg + cloud) | 30 fps each (camera limit), CPU 27 %, BPU 6.5 %, 52 °C |
+| 3D target search, 60 candidates | 113 s on 1 core → 20 s on 6 cores (5.6×) |
+
+Comparison with published Raspberry Pi 5 figures: `reports/RDK_vs_RaspberryPi.md`.
+
+### Calibration and measurement
+- Camera-to-arm calibration: arm-mesh ICP median 3.2 mm, tag error 0.8–3.4 mm across 5 poses; live start check
+  0.5–4.7 mm. Two camera knocks on site were detected by the start check (94–113 mm and 30 mm) and fixed by
+  recalibration.
+- Movement quality validated on 12 recorded real reaches: after filtering, clean reaches show 1 movement unit and
+  SPARC −1.6 to −1.8 (typical of smooth reaching); implausible speeds are flagged instead of reported.
+
+### Software verification
+- 269 automated tests (unit + regression + simulator) pass on the board; a full-session simulator
+  (`tools/sim_session.py`) runs the same code against a simulated arm and patient.
+
+### Applicable conditions
+- Seated adult, affected arm visible to one fixed RGB-D camera, shoulder 85–110 cm from the arm base (best ≈ 90 cm).
+- Nobody else near the arm or behind the patient in the camera view; camera stand fixed (tape it).
+- Prototype for supervised use; not a medical device.
+
+### Known issues (recorded truthfully)
+- Reach measurement varies between reaches (we saw 46–58 cm in one session) → instruct "straight elbow, no lean".
+- Few target directions when seated far (≥ 105 cm) or when the measured reach is very long.
+- A second person in view can be tracked as the patient (mitigated: seat check, robust trunk filter).
+- Camera knocks require recalibration (≈ 5 min); the start check refuses until then.
+- Brake creep > 1.5° after long idle requires a 5 s gravity-compensation reset (someone holds the wrist).
+- One session's same-target re-test is too short to show clinical change; 30 fps is below the 60 Hz recommended
+  for clinical kinematics.
+
+### Next steps
+Feasibility study with a rehab department (repetitions per session, adherence, then Fugl-Meyer upper extremity);
+bystander safety zone using the BPU segmentation; functional grasp tasks with the gripper; home version.
+
+---
+
+## 5. Reproduce it
+
+### Hardware and connections
+| Part | Connection |
+|---|---|
+| RDK S100P | Ethernet to the arm network; Wi-Fi/Ethernet to the laptop |
+| AIRBOT P7 + G2P gripper | gRPC at `192.168.25.201:50071` (arm_p7_sdk 1.2.8) |
+| Orbbec Gemini 336L | USB 3 on the RDK (port 2-1 was the stable one), mounted ≈ 1 m away looking down at patient and arm |
+| ArUco tag | 4×4_50 id 0, 50 mm, taped on the gripper (`calib/aruco_4x4_50_id0_50mm.png`) |
+
+### Software
+- RDK S100P image with `hbm_runtime` and the bundled models in `/opt/hobot/model/s100/basic/`
+  (`yolo11n_pose_nashe_640x640_nv12.hbm`, `yolo11n_seg_nashe_640x640_nv12.hbm`).
+- Python 3.10 virtual environment on the board with `arm_p7_sdk==1.2.8`, `pyorbbecsdk`, `numpy`, `scipy`,
+  `opencv-python`, `pyyaml`, `loguru`, `pytest`.
+- Configuration: `config.yaml` (joint limits, reach targets, named poses), calibration: `calib/T_cam_base.json`.
+
+### Run
+```bash
+# on the RDK, in the project folder
+python tools/live_server.py &                    # live screen on http://<board>:8080
+python tools/live_preview.py &                   # camera + seat guidance between sessions
+
+# calibration (nobody near the arm; arm moves through 5 poses)
+python tools/p7_calib_capture.py --yes
+cd logs/calib_fit_now && python ../../tools/calib_fit_arm.py ../.. ../../calib/meshes/p7_arm_v3 \
+    ../calib2/*.npz --init-tag --tag            # then copy T_cam_base.json to calib/
+
+# a session (or press "New session" on the live screen)
+bash tools/run_session.sh --init-hand left --reps 12 --shadow --demo --patient demo --yes
+
+# without the arm
+python tools/sim_session.py --demo --reps 12     # full session vs simulated arm + patient
 python -m pytest -q tests/ --ignore=tests/test_arm.py
+python tools/bench_compute.py                    # on-board benchmark
 ```
+Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
+
+### Repository map
+| Path | What |
+|---|---|
+| `tools/p7_rehab_session.py` | the session (preflight → calibration check → seat → reach → targets → adaptive reps → report) |
+| `adapt_core.py`, `reach_model.py` | adaptive coach and Bayesian reach model |
+| `hand_init.py`, `targets_personal.py`, `p7_ik.py`, `p7_kinematics.py`, `p7_motion_plan.py` | reach measurement, 3D target search, kinematics, path checks |
+| `servo_traj.py`, `servo_stream.py`, `preflight_check.py`, `p7_guard.py` | motion and safety |
+| `touch_detect.py` | touch from joint efforts |
+| `session_watch.py`, `hand_rest.py`, `movement_quality.py` | body tracking, rest/lean logic, movement quality |
+| `person_seg.py`, `body_cloud.py`, `body_monitor.py`, `rdk_load.py` | BPU segmentation, 3D body cloud, load monitor |
+| `tools/live_server.py`, `tools/live_page.html`, `live_state.py` | live screen |
+| `tests/` | 269 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
+
+---
+
+## 6. Development process notes
+
+Required by the competition: at least one complete loop of *requirement → assisted code/strategy development →
+manual inspection and modification → real-machine verification*. Examples from this build (commits in this
+repository show each step):
+
+| Requirement | Development | Manual inspection / correction | Real-machine verification |
+|---|---|---|---|
+| Never e-stop during normal use | gentle stops, shadow mode, preflight that refuses | early versions e-stopped on a fixed 3° tracking limit and on start poses at a limit → made speed-aware, refuse instead | 8 sessions, 0 e-stops |
+| Targets must vary in 3D | dense grid search, direction rotation, no repeats | user saw repeated targets → root cause: coarse grid + far seat; grid densified, demo mode | targets in up to 5 directions live |
+| Trust the measurements | movement-quality metrics | real recordings showed 13 mm/frame keypoint jitter giving fake speeds → zero-phase low-pass, relative onset, plausibility gate; an earlier "improvement" claim was retracted | validated on 12 recorded reaches |
+| Robust to the real room | seat check, robust trunk filter, retry logic | a bystander was tracked as the patient (58 cm "lean"); a camera knock; retries burned in 0.3 s → each fixed with a regression test | sessions after the fixes completed |
+| Calibration you can trust | ICP + tag fit, start self-check | silent 11 cm error found early → combined fit + automatic check | knocks detected twice, recalibrated to 0.5 mm |
+
+---
+
+## 7. Links
+- Demo video (RedNote, #DDC2026 #SweetPotatoRobot): _[link]_
+- Benchmark report: `reports/RDK_vs_RaspberryPi.md` · research: `reports/`, `research_notes/`
+- Video script and shot plan: `docs/video_script_3min.md`
