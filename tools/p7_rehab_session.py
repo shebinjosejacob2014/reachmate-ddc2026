@@ -711,6 +711,7 @@ def run(c, a, p7, lim, dry: bool):
                         shift = hand_rest.trunk_shift(w.history(), trunk0, t_cue) if trunk0 is not None else float("nan")
                         hits += hit
                         live.set(move_stage="touched" if hit else "missed", move_t=time.time())
+                        log.info(">>> Keep your wrist in your lap")       # hand back down before the arm moves
                         cloud_cmp = cloud_palm_quality(bm, a, t_cue, react if hit else None)
                         if cloud_cmp:
                             log.info("rep %d palm from depth cloud (BPU): smoothness %s, %s speed peaks, peak %s m/s",

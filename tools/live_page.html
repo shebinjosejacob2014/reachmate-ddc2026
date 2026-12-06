@@ -192,8 +192,8 @@
   <p id="askd"></p><div class="row"><button id="askno" class="btn" type="button">Cancel</button><button id="askyes" class="btn primary" type="button">Start</button></div>
   <p id="askmsg" class="msg"></p></div></div>
 
-<div class="gate" id="gateov"><div class="card"><button id="vstart" class="btn primary lg" type="button">Start full screen</button>
-  <p>The coach voice plays from the computer speakers</p></div></div>
+<div class="gate" id="gateov"><div class="card"><button id="vstart" class="btn primary lg" type="button">Start (sound and full screen)</button>
+  <p>One click turns on the coach voice and full screen</p></div></div>
 
 <script>
 "use strict";
@@ -218,8 +218,32 @@ function pickVoice() {
 }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 const clean = (t) => String(t || "").replace(/\(.*?\)/g, "").replace(/\s+-\s+/g, ", ").replace(/\s+/g, " ").trim();
+/* Voice clips (tools/make_voice_clips.py): natural recorded voice played as audio - reliable in Chrome after one
+   click. Browser speech synthesis is only the fallback for text without a clip. */
+let clips = [], clipAudio = null;
+fetch("assets/voice/manifest.json").then(r => r.json()).then(m => {
+  clips = m.map(c => ({ key: c.key, re: new RegExp(c.pattern, "i") }));
+}).catch(() => {});
+function clipFor(text) { const c = clips.find(c => c.re.test(text || "")); return c ? `assets/voice/${c.key}.m4a` : null; }
+const clipQueue = [];
+function playClip(src, urgent) {
+  if (urgent) { clipQueue.length = 0; if (clipAudio) { clipAudio.pause(); clipAudio = null; } }
+  clipQueue.push(src);
+  if (!clipAudio) nextClip();
+}
+function nextClip() {
+  const src = clipQueue.shift();
+  if (!src) { clipAudio = null; $("spk").classList.remove("live"); return; }
+  clipAudio = new Audio(src);
+  $("spk").classList.add("live");
+  clipAudio.onended = clipAudio.onerror = () => { clipAudio = null; setTimeout(nextClip, 150); };
+  clipAudio.play().catch(() => { clipAudio = null; setTimeout(nextClip, 150); });
+}
 function say(text, urgent) {
-  if (!voice.on || !window.speechSynthesis || !text) return;
+  if (!voice.on || !text) return;
+  const src = clipFor(text);
+  if (src) { playClip(src, urgent); return; }
+  if (!window.speechSynthesis) return;
   if (urgent) { voice.queue = []; speechSynthesis.cancel(); voice.busy = false; }
   voice.queue.push(clean(text));
   pump();
@@ -263,7 +287,7 @@ function setVoice(on) {
     say("Voice on. I will read each instruction.", true);
   } else if (window.speechSynthesis) { voice.queue = []; speechSynthesis.cancel(); }
 }
-$("vstart").onclick = () => { $("gateov").hidden = true; fullScreen(true); };   // the Mac speaks (tools/mac_voice.py); page voice stays off
+$("vstart").onclick = () => { setVoice(true); fullScreen(true); playClip("assets/voice/voice_test.m4a", true); };
 function fullScreen(on) {
   try {
     if (on && !document.fullscreenElement) document.documentElement.requestFullscreen();
@@ -294,7 +318,7 @@ $("clrbtn").onclick = () => ask("Clear the old session history?",
   "Clears the screen and starts this patient's reach history fresh. Old data is archived on the board, not deleted.",
   "Clear history", "api/clear");
 $("vbtn").onclick = () => setVoice(!voice.on);
-$("vtest").onclick = () => { if (!voice.on) setVoice(true); else say("This is the coach voice. Reach and touch the gripper.", true); };
+$("vtest").onclick = () => { if (!voice.on) setVoice(true); playClip("assets/voice/voice_test.m4a", true); };
 
 /* ---------------- one-line instruction: shrink to fit ---------------- */
 function fitInstr() {

@@ -1,0 +1,147 @@
+[
+ {
+  "key": "reach_go",
+  "pattern": "REACH and touch",
+  "text": "Reach, and touch the gripper."
+ },
+ {
+  "key": "wrist_lap",
+  "pattern": "wrist in your lap",
+  "text": "Good. Keep your wrist in your lap."
+ },
+ {
+  "key": "hands_back_room",
+  "pattern": "arm moves back to give you room",
+  "text": "Hands in your lap. The arm moves back to give you room."
+ },
+ {
+  "key": "hands_center",
+  "pattern": "center pose to check the camera",
+  "text": "Hands in your lap. The arm moves to its center to check the camera."
+ },
+ {
+  "key": "hands_visible",
+  "pattern": "so the camera can see both",
+  "text": "Hands in your lap, and keep them still, so the camera can see both."
+ },
+ {
+  "key": "hands_moment",
+  "pattern": "Hands in your lap for a moment",
+  "text": "Hands in your lap for a moment."
+ },
+ {
+  "key": "reach_measure",
+  "pattern": "^Reach your",
+  "text": "Reach your hand toward the gripper, as far as is comfortable, then back to your lap."
+ },
+ {
+  "key": "not_seen",
+  "pattern": "did not see the reach",
+  "text": "I did not see the reach. Please reach toward the gripper."
+ },
+ {
+  "key": "face_arm",
+  "pattern": "face the arm and keep still",
+  "text": "Please face the arm, and keep still for a moment."
+ },
+ {
+  "key": "hand_back",
+  "pattern": "move your hand back",
+  "text": "Please move your hand back to your lap."
+ },
+ {
+  "key": "rest_hand",
+  "pattern": "Please rest your",
+  "text": "Please rest your hand on your lap, where the camera can see it."
+ },
+ {
+  "key": "sit_down",
+  "pattern": "sit down in the chair",
+  "text": "Please sit down in the chair, facing the arm."
+ },
+ {
+  "key": "turn_chair",
+  "pattern": "Turn the chair",
+  "text": "Please turn the chair, to face the arm."
+ },
+ {
+  "key": "chair_back",
+  "pattern": "chair back|too close|cm back",
+  "text": "Please move the chair back from the arm, a little."
+ },
+ {
+  "key": "chair_closer",
+  "pattern": "closer",
+  "text": "Please move the chair a little closer to the arm."
+ },
+ {
+  "key": "good_position",
+  "pattern": "Good position",
+  "text": "Good position."
+ },
+ {
+  "key": "sit_chair",
+  "pattern": "sit in the chair",
+  "text": "Please sit in the chair, facing the arm, with both hands in your lap."
+ },
+ {
+  "key": "preparing",
+  "pattern": "Preparing your targets",
+  "text": "Preparing your targets."
+ },
+ {
+  "key": "put_hands",
+  "pattern": "Put both hands in your lap",
+  "text": "Put both hands in your lap."
+ },
+ {
+  "key": "rest_break",
+  "pattern": "short rest - hands in your lap",
+  "text": "Take a short rest. Hands in your lap for ten seconds."
+ },
+ {
+  "key": "complete",
+  "pattern": "Session complete",
+  "text": "Session complete. Well done!"
+ },
+ {
+  "key": "personal_best",
+  "pattern": "personal best",
+  "text": "New personal best!"
+ },
+ {
+  "key": "level_up",
+  "pattern": "Level up",
+  "text": "Level up! The targets move further out."
+ },
+ {
+  "key": "unlocked",
+  "pattern": "Unlocked",
+  "text": "A new direction is unlocked."
+ },
+ {
+  "key": "sit_back",
+  "pattern": "Sit back",
+  "text": "Sit back, and reach with your arm."
+ },
+ {
+  "key": "relax_shoulder",
+  "pattern": "Relax your shoulder",
+  "text": "Relax your shoulder. Reach without lifting it."
+ },
+ {
+  "key": "quality_rest",
+  "pattern": "quality dropped",
+  "text": "Let's take a short rest, then easier targets."
+ },
+ {
+  "key": "baseline_done",
+  "pattern": "Baseline done",
+  "text": "Your starting reach is measured."
+ },
+ {
+  "key": "voice_test",
+  "pattern": "^voice test$",
+  "text": "This is the coach voice. Reach, and touch the gripper."
+ }
+]
