@@ -783,7 +783,17 @@ def run(c, a, p7, lim, dry: bool):
     log.info("per-rep log: %s", path)
 
 
+def _stop_requested(signum, frame):
+    """Ctrl-C / stop button / kill: raise inside the main thread so every finally runs (arm to idle, brakes on)."""
+    raise KeyboardInterrupt(f"stop requested (signal {signum})")
+
+
 def main():
+    import signal
+    # A session started in the background inherits SIGINT as ignored (2026-12-06: "kill" did nothing);
+    # install handlers explicitly so a stop request always stops the arm cleanly.
+    signal.signal(signal.SIGINT, _stop_requested)
+    signal.signal(signal.SIGTERM, _stop_requested)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--reps", type=int, default=10)
     ap.add_argument("--targets", default="center,left,right,low")

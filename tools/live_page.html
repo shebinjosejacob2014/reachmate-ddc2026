@@ -98,6 +98,7 @@
   .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
   .btn.primary:hover { background: var(--blue-d); border-color: var(--blue-d); }
   .btn.on { color: var(--blue); border-color: var(--blue-l); }
+  .btn.stop { color: var(--warn); border-color: var(--warn); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   .btn.lg { height: 48px; padding: 0 var(--s4); font-size: var(--t-lg); font-weight: 600; }
@@ -185,7 +186,7 @@
   <span class="right"><span class="speaking" id="spk" aria-hidden="true"></span>
     <button class="btn" id="vbtn" type="button">Voice off</button><button class="btn" id="vtest" type="button">Test voice</button>
     <button class="btn" id="fsbtn" type="button">Full screen</button><button class="btn" id="clrbtn" type="button">Clear history</button>
-    <button class="btn primary" id="newbtn" type="button">New session</button></span>
+    <button class="btn stop" id="stopbtn" type="button" hidden>Stop session</button><button class="btn primary" id="newbtn" type="button">New session</button></span>
 </footer>
 
 <div class="gate" id="askov" hidden><div class="card"><p class="q" id="askq"></p>
@@ -319,6 +320,11 @@ $("askyes").onclick = async () => {
     if (r.ok) setTimeout(() => { $("askov").hidden = true; }, 1200);
   } catch (e) { $("askmsg").textContent = "Could not reach the board"; }
   $("askyes").disabled = false;
+};
+$("stopbtn").onclick = async () => {
+  $("stopbtn").disabled = true;
+  try { await fetch("api/stop", { method: "POST" }); } catch (e) {}
+  setTimeout(() => { $("stopbtn").disabled = false; }, 3000);
 };
 $("newbtn").onclick = () => ask("Start a new session?",
   "The arm will move. The patient sits facing the arm with hands in the lap; nobody else near the arm or the camera.",
@@ -469,6 +475,8 @@ async function tick() {
     }
     if (s.rep !== lastRep) { repStart = Date.now() / 1000; lastRep = s.rep; }
     $("phase").textContent = s.status === "done" ? "Done" : (PHASE[s.phase || ""] || s.phase);
+    const running = s.status === "running";
+    $("stopbtn").hidden = !running; $("newbtn").disabled = running; $("clrbtn").disabled = running;
     $("target").textContent = s.target ? "Target: " + dirName(s.target) + ", " + ((s.target.match(/^\d+%/) || [""])[0]) + " of your reach" : "";
     $("rep").textContent = s.rep ?? 0;
     $("reps").textContent = "of " + (s.reps || dash);

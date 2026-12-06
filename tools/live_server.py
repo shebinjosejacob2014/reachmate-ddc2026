@@ -45,6 +45,13 @@ def start_session(args: str) -> dict:
     return {"ok": True, "message": "Session starting - follow the instructions on screen."}
 
 
+def stop_session() -> dict:
+    """Ask the running session to stop: it brakes the arm (idle) and exits; never an e-stop."""
+    r = subprocess.run(["pkill", "-TERM", "-f", "^.venv/bin/python -u tools/p7_rehab_session"], capture_output=True)
+    return {"ok": r.returncode == 0, "message": "Stopping - the arm brakes where it is." if r.returncode == 0
+            else "No session is running."}
+
+
 def clear_history(patient: str) -> dict:
     if arm_busy():
         return {"ok": False, "message": "Stop the running session first."}
@@ -94,6 +101,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     self._json(200, cleared)
                     return
                 self._json(200, start_session(self.session_args))
+            elif self.path.rstrip("/").endswith("/api/stop"):
+                self._json(200, stop_session())
             elif self.path.rstrip("/").endswith("/api/clear"):
                 self._json(200, clear_history(self._patient()))
             else:
