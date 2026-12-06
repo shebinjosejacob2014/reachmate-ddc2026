@@ -73,6 +73,10 @@ p7:                               # AIRBOT P7 (event arm), Ethernet gRPC; read w
     # night_park: plannable twin of night_home (J4 5 deg less folded, J7 -60): passes every model check
     # (self clearance 41 mm), so the arm can drive there itself. Gripper ~22 cm out, 25 cm up.
     night_park: [89.31, 22.59, -0.95, -0.43, -0.95, 1.44, -60.0]
+    # night_park_tag (2026-12-06): folded rest near night_park (tip 57 mm from its tip) with the wrist as at center
+    #   (J5 90, J6 -40, J7 0): tag faces the camera within ~15 deg and stays in the image; barcode stays hidden.
+    #   An exact copy of the center tag orientation is impossible here: it needs J6 beyond its +-40 deg safe range.
+    night_park_tag: [89.31, 10.0, -0.95, 0.0, 90.0, -40.0, 0.0]
     # init_home: retracted start for the hand initialiser (gripper ~25 cm out, 45 cm up, upright): with the
     # patient seated close, the center pose was only 84 mm from the outstretched forearm; this one is 163 mm.
     init_home: [90.0, 21.5, 0.0, -2.4, 90.0, -2.5, 0.0]
