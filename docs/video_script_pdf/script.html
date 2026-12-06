@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>ReachMate judging video</title>
 <style>
-  @page { size: A4; margin: 0; }
+  @page { size: A4; margin: 10mm 0 12mm; }
+  @page :first { margin-top: 0; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Noto Sans", "Helvetica Neue", Arial, "PingFang SC", sans-serif; color: #1f2333; font-size: 10.6pt; line-height: 1.42; }
-  .page { width: 210mm; height: 297mm; padding: 0 0 14mm; position: relative; page-break-after: always; overflow: hidden; }
+  .page { width: 210mm; padding: 0 0 6mm; position: relative; page-break-after: always; }
   .page:last-child { page-break-after: auto; }
   .band { background: #efebfb; border-left: 3.2mm solid #b3261e; padding: 8mm 15mm 6mm 15mm; }
   .kicker { color: #4733a8; font-weight: 700; font-size: 8.5pt; letter-spacing: .02em; }
@@ -15,17 +16,19 @@
   .sec:first-child { border-top: 0; margin-top: 0; }
   .sec h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 1mm; font-size: 15.5pt; color: #1b1a33; }
   .sec h2 span { font: 9pt "Menlo", monospace; color: #4733a8; font-weight: 400; }
-  .cue { color: #555; font-size: 8.2pt; margin: 1.4mm 0 .6mm; }
+  .cue { color: #9ca3af; font-size: 8.4pt; margin: 2mm 0 .6mm; font-style: italic; }
   .cue b { color: #b3261e; font-weight: 700; }
-  .vo { margin: 0 0 1mm; }
-  .new { background: #fff6d6; border-radius: 2px; padding: 0 1px; }
+  .vo { margin: 0 0 1.2mm; font-size: 11.4pt; line-height: 1.45; color: #1d4ed8; }
+  .vo, .card, tr, .ref p { break-inside: avoid; }
+  .cue, .sec h2, .ref h3 { break-after: avoid; }
+  .new { background: none; }
   .card { background: #efebfb; border-radius: 3mm; padding: 3mm 4mm; margin-top: 3mm; font-size: 9.4pt; }
   .card h3 { margin: 0 0 1mm; font-size: 10.5pt; }
   table { width: 100%; border-collapse: collapse; font-size: 8.4pt; margin-top: 2mm; }
   th { background: #efebfb; color: #4733a8; text-align: left; padding: 2mm; font-size: 7.8pt; letter-spacing: .03em; }
   td { padding: 1.6mm 2mm; border-bottom: 1px solid #eee; vertical-align: top; }
   td:first-child { font-weight: 700; white-space: nowrap; }
-  .foot { position: absolute; bottom: 6mm; left: 15mm; right: 15mm; border-top: 1px solid #ddd; padding-top: 2mm; display: flex; justify-content: space-between; font-size: 7.8pt; font-weight: 700; color: #555; }
+  .foot { display: none; position: absolute; bottom: 6mm; left: 15mm; right: 15mm; border-top: 1px solid #ddd; padding-top: 2mm; display: flex; justify-content: space-between; font-size: 7.8pt; font-weight: 700; color: #555; }
   .ref h3 { color: #4733a8; font-size: 10pt; margin: 2.4mm 0 .6mm; }
   .ref p { margin: 0 0 1mm; font-size: 9pt; }
   .mono { font: 8.6pt "Menlo", monospace; line-height: 1.7; }
@@ -36,7 +39,7 @@
 <div class="page">
   <div class="band"><div class="kicker">CODERS CAFE &nbsp;/&nbsp; DDC 2026</div>
     <h1>ReachMate judging video</h1>
-    <div class="sub">0:00 to 3:00 &nbsp;|&nbsp; Read the larger text. Smaller lines are editing cues. <span class="new">Highlighted</span> = changed or added in v3.</div></div>
+    <div class="sub">0:00 to 3:00 &nbsp;|&nbsp; <b style="color:#1d4ed8">Blue = read aloud</b> &nbsp;·&nbsp; <b style="color:#9ca3af">Grey = filming / editing notes</b></div></div>
   <div class="body">
     <div class="sec"><h2>The problem <span>0:00 - 0:30</span></h2>
       <div class="cue">S1 / S18 Open on real footage of a seated reach. China stroke-data card, then the workforce card.</div>
@@ -62,7 +65,6 @@
       <div class="cue">S11 Same-target comparison in the report.</div>
       <p class="vo">At the end, repeating the starting targets lets us compare the same task at the start and finish.</p></div>
   </div>
-  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>1 / 4</span></div>
 </div>
 
 <!-- PAGE 2 -->
@@ -96,7 +98,6 @@
     <div class="card"><h3><span class="new">Timing</span></h3>
       Narration ≈ 400 words ≈ 2:45 at a calm pace, leaving room for live coach audio. If it runs long, cut the "32 repetitions" sentence first.</div>
   </div>
-  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>2 / 4</span></div>
 </div>
 
 <!-- PAGE 3 -->
@@ -122,7 +123,6 @@
     </table>
     <p class="legend" style="margin-top:3mm">Bench notes | Tape the camera stand (it was knocked twice) and keep the space behind the participant clear. <span class="new">Seat the shoulder 85–110 cm from the arm base, best about 90 cm.</span> For any movement shot, keep the motion area clear and have the physical emergency stop within reach of the operator.</p>
   </div>
-  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>3 / 4</span></div>
 </div>
 
 <!-- PAGE 4 -->
@@ -148,6 +148,5 @@
     <p><b>#DDC2026 #地瓜机器人 <span class="new">#SweetPotatoRobot #DiguaRobot</span></b> (the organiser pages use both the Chinese and English tags; post all of them).</p>
     <p>Submit the public RedNote post link via the workbench and keep the receipt. Include the public repo and root README with contributions, on-site additions, reproducibility steps and test results. Hardware figures above are team-reported measurements.</p>
   </div>
-  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>4 / 4</span></div>
 </div>
 </body></html>
