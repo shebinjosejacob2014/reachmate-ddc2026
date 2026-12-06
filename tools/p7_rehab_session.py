@@ -685,11 +685,13 @@ def run(c, a, p7, lim, dry: bool):
                             log.info("rep %d/%d: target %s", rep, a.reps, name)
                         ready, goal = targets[name]
                         if rest_pending:                          # fatigue: short rest before the next target
+                            live.set(move_stage="rest", move_t=time.time())
                             log.info(">>> Take a short rest - hands in your lap for %d seconds", REST_BREAK_S)
                             time.sleep(REST_BREAK_S)
                             rest_pending = False
                         fw.target_deg, fw.label = goal, name
                         live_update(live, agent, rep, a.reps, phase if agent else "train", name)
+                        live.set(move_stage="moving", move_t=time.time())
                         if ready is not None and not move_to(s, w, ready, lim, f"{name} ready"):
                             break
                         t_mv = time.monotonic()
@@ -701,12 +703,14 @@ def run(c, a, p7, lim, dry: bool):
                         det = touch_detector(s)
                         trunk0 = hand_rest.trunk_point(w.body().points) if w.body() else None
                         t_cue = time.monotonic()
+                        live.set(move_stage="reach", move_t=time.time())
                         log.info(">>> REACH and touch the gripper")
                         bm.exclude_hand = True                    # the touching hand is meant to be close
                         hit, react, peak = wait_touch(s, det, a.timeout)
                         bm.exclude_hand = False
                         shift = hand_rest.trunk_shift(w.history(), trunk0, t_cue) if trunk0 is not None else float("nan")
                         hits += hit
+                        live.set(move_stage="touched" if hit else "missed", move_t=time.time())
                         cloud_cmp = cloud_palm_quality(bm, a, t_cue, react if hit else None)
                         if cloud_cmp:
                             log.info("rep %d palm from depth cloud (BPU): smoothness %s, %s speed peaks, peak %s m/s",
@@ -745,6 +749,7 @@ def run(c, a, p7, lim, dry: bool):
                         f.flush()
                         if s.status().fault:
                             break
+                        live.set(move_stage="returning", move_t=time.time())
                         if ready is not None and not move_to(s, w, ready, lim, f"{name} back to ready"):
                             break
                     if agent:
