@@ -5,109 +5,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReachMate – live session</title>
 <style>
-  :root { --bg: #ffffff; --ink: #111827; --grey: #6b7280; --line: #e5e7eb; --light: #d1d5db; --blue: #2563eb;
-          --good: #16a34a; --warn: #dc2626;
-          --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", "PingFang SC", Arial, sans-serif; }
+  @font-face { font-family: "Inter"; src: url("assets/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg: #ffffff; --ink: #111827; --ink2: #374151; --grey: #6b7280; --faint: #9ca3af; --line: #e5e7eb; --fill: #f3f4f6;
+    --blue: #2563eb; --blue-d: #1d4ed8; --blue-l: #bfd0f7; --good: #16a34a; --warn: #dc2626;
+    --font: "Inter", -apple-system, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+    /* 8px grid */ --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
+    /* type scale (1.25) */ --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 30px; --t-2xl: 40px;
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
-  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-weight: 400; font-variant-numeric: tabular-nums;
-         display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-  b, .instr, .num, h2 { font-weight: 600; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--t-md); font-weight: 400;
+         font-feature-settings: "tnum" 1, "cv11" 1; -webkit-font-smoothing: antialiased;
+         display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+  .num, .instr, .v, h1 { font-weight: 600; }
 
-  /* instruction band */
-  .band { display: grid; grid-template-columns: 1fr auto; gap: 3vw; align-items: center; padding: 2.2vh 3vw 1.6vh; border-bottom: 1px solid var(--line); }
-  .instr { font-size: clamp(30px, 4vw, 78px); line-height: 1.04; letter-spacing: -0.02em; max-width: 26ch; }
+  /* ---- header: one-line instruction ---- */
+  .band { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s5); align-items: center;
+          padding: var(--s4) var(--s6) var(--s3); border-bottom: 1px solid var(--line); }
+  .instrbox { min-width: 0; }
+  .instr { white-space: nowrap; overflow: hidden; line-height: 1.1; letter-spacing: -0.025em; font-size: 72px; }
   .instr.reach { color: var(--blue); }
-  .sub { display: flex; gap: 14px; align-items: baseline; margin-top: 1vh; font-size: clamp(15px, 1.2vw, 22px); color: var(--grey); }
+  .sub { display: flex; gap: var(--s3); align-items: baseline; margin-top: var(--s2); font-size: var(--t-lg); color: var(--grey);
+         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub .ph { color: var(--ink); font-weight: 600; }
-  .ringbox { position: relative; width: clamp(96px, 8vw, 150px); aspect-ratio: 1; }
+  .ringbox { position: relative; width: 112px; height: 112px; }
   .ringbox svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .ringtxt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-  .ringtxt .num { font-size: clamp(26px, 2.5vw, 46px); line-height: 1; }
-  .ringtxt span { color: var(--grey); font-size: clamp(12px, .85vw, 16px); }
+  .ringtxt .num { font-size: var(--t-xl); line-height: 1; }
+  .ringtxt span { color: var(--grey); font-size: var(--t-xs); margin-top: var(--s1); }
 
-  /* main */
-  main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3vw; padding: 2vh 3vw 1.4vh; min-height: 0; }
-  .col { display: flex; flex-direction: column; gap: 1.8vh; min-height: 0; }
-  .sec { border-top: 1px solid var(--line); padding-top: 1.4vh; }
+  /* ---- main ---- */
+  main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s6); padding: var(--s4) var(--s6) var(--s3); min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: var(--s4); min-height: 0; }
+  .sec { border-top: 1px solid var(--line); padding-top: var(--s3); }
   .col > .sec:first-child { border-top: 0; padding-top: 0; }
-  h2 { margin: 0 0 1vh; font-size: clamp(13px, .95vw, 18px); color: var(--grey); font-weight: 400; }
+  h2 { margin: 0 0 var(--s2); font-size: var(--t-sm); font-weight: 500; color: var(--grey); letter-spacing: 0; }
   .cam { flex: 0 1 auto; min-height: 0; display: flex; }
-  .cam img { width: 100%; height: auto; max-height: 100%; object-fit: contain; object-position: left top; border-radius: 8px; display: block; }
-  .cam .empty { color: var(--grey); font-size: 18px; }
+  .cam img { width: 100%; height: auto; max-height: 100%; object-fit: contain; object-position: left top; border-radius: 12px; display: block; }
+  .cam .empty { color: var(--grey); }
   .cam .empty[hidden], .cam img[hidden] { display: none; }
 
-  /* movement tiles */
-  .mq { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.6vw; }
-  .tile .v { font-size: clamp(22px, 2vw, 40px); font-weight: 600; line-height: 1.05; }
-  .tile .n { margin-top: 3px; font-size: clamp(13px, .95vw, 17px); }
-  .tile .x { color: var(--grey); font-size: clamp(11px, .75vw, 14px); line-height: 1.3; margin-top: 2px; }
+  .mq { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s3); }
+  .tile .v { font-size: var(--t-xl); line-height: 1.1; letter-spacing: -0.01em; }
+  .tile .n { margin-top: var(--s1); font-size: var(--t-sm); font-weight: 500; color: var(--ink2); }
+  .tile .x { color: var(--grey); font-size: var(--t-xs); line-height: 1.4; margin-top: 2px; }
   .tile[hidden] { display: none; }
   .good { color: var(--good); } .warn { color: var(--warn); }
 
-  /* reach map */
-  .mapwrap { display: grid; grid-template-columns: 1fr auto; gap: 1vw; align-items: end; }
-  #map { width: 100%; height: auto; max-height: 24vh; display: block; overflow: visible; }
-  .legend { display: grid; gap: 6px; font-size: clamp(11px, .8vw, 14px); color: var(--grey); padding-bottom: 6px; white-space: nowrap; }
-  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; box-sizing: border-box; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1vw; margin-top: 1vh; }
-  .stat .num { display: block; font-size: clamp(20px, 1.8vw, 34px); }
-  .stat span { color: var(--grey); font-size: clamp(11px, .8vw, 14px); }
+  /* ---- 3D map ---- */
+  .maphead { display: flex; justify-content: space-between; align-items: baseline; }
+  .legend { display: flex; gap: var(--s3); font-size: var(--t-xs); color: var(--grey); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
+  #map3d { width: 100%; height: 31vh; max-height: 320px; display: block; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-top: var(--s2); }
+  .stat .num { display: block; font-size: var(--t-xl); line-height: 1.1; }
+  .stat span { color: var(--grey); font-size: var(--t-xs); }
 
-  /* table */
-  table { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1vw, 18px); }
-  td { padding: 5px 0; border-bottom: 1px solid var(--line); }
-  td + td { text-align: right; padding-left: 12px; white-space: nowrap; }
-  tr.hd td { color: var(--grey); font-size: .8em; }
+  /* ---- current move stepper ---- */
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  .step { position: relative; padding-top: var(--s3); font-size: var(--t-sm); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 999px; background: var(--line); transition: background .3s; }
+  .step.done { color: var(--ink2); } .step.done::before { background: var(--blue-l); }
+  .step.now { color: var(--ink); font-weight: 600; } .step.now::before { background: var(--blue); }
+  .step.now.missed { color: var(--warn); } .step.now.missed::before { background: var(--warn); }
+  .step small { display: block; font-weight: 400; color: var(--grey); font-size: var(--t-xs); margin-top: 2px; }
+  .moveline { margin-top: var(--s3); min-height: 24px; font-size: var(--t-md); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .moveline.best { color: var(--ink); font-weight: 600; } .moveline.warnl { color: var(--warn); }
+  .moveline.new { animation: in .5s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-  /* feed */
-  .feed { display: grid; gap: 4px; max-height: 18vh; overflow: hidden; }
-  .ev { padding: 5px 0 5px 12px; border-left: 3px solid transparent; font-size: clamp(14px, 1.05vw, 19px); }
-  .ev.best, .ev.up { border-left-color: var(--blue); font-weight: 600; }
-  .ev.warnbar { border-left-color: var(--warn); }
-  .ev.new { animation: in .6s ease-out; }
-  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+  table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  td + td { text-align: right; padding-left: var(--s3); white-space: nowrap; }
+  tr.hd td { color: var(--grey); font-size: var(--t-xs); font-weight: 500; }
 
-  /* on-board strip */
-  .rdk { display: flex; flex-wrap: wrap; gap: 2.2vw; align-items: center; padding: 1.2vh 3vw 1.6vh; border-top: 1px solid var(--line);
-         color: var(--grey); font-size: clamp(12px, .85vw, 15px); }
-  .rdk b { color: var(--ink); font-weight: 600; margin-left: 5px; }
-  .cores { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; margin-left: 6px; vertical-align: -1px; }
-  .cores i { width: 5px; background: var(--grey); min-height: 1px; transition: height .4s; }
-  .rdk .right { margin-left: auto; display: inline-flex; align-items: center; }
-  .tbtn.act { color: var(--blue); font-weight: 600; }
-  .tbtn[disabled] { opacity: .4; cursor: default; }
-  #askov .card { max-width: 560px; text-align: left; }
-  #askov .q { color: var(--ink); font-size: 24px; font-weight: 600; margin: 0; }
-  #askov .row { display: flex; gap: 12px; margin-top: 22px; }
-  #askov button { font-size: 18px; padding: 12px 26px; }
-  #askov .ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-  #askov .msg { min-height: 1.2em; }
-  .tbtn { font: inherit; color: var(--grey); background: none; border: 0; padding: 4px 0 4px 18px; cursor: pointer; }
-  .tbtn.on { color: var(--blue); }
-  .tbtn:focus-visible, .gate button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .speaking { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); opacity: 0; margin-left: 12px; }
+  /* ---- footer ---- */
+  .rdk { display: flex; flex-wrap: nowrap; gap: var(--s4); align-items: center; padding: var(--s2) var(--s6) var(--s3);
+         border-top: 1px solid var(--line); color: var(--grey); font-size: var(--t-xs); white-space: nowrap; }
+  .rdk b { color: var(--ink); font-weight: 600; margin-left: 6px; }
+  .cores { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; margin-left: 6px; vertical-align: -1px; }
+  .cores i { width: 4px; background: var(--faint); min-height: 1px; border-radius: 1px; transition: height .4s; }
+  .rdk .right { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2); }
+  .info { overflow: hidden; display: flex; gap: var(--s4); min-width: 0; flex: 1 1 auto; }
+  .right { flex: 0 0 auto; }
+
+  /* ---- pill buttons ---- */
+  .btn { font: 500 var(--t-sm) var(--font); height: 36px; padding: 0 var(--s3); border-radius: 999px; cursor: pointer; white-space: nowrap;
+         background: #fff; color: var(--ink2); border: 1px solid var(--line); transition: background .15s, border-color .15s, color .15s; }
+  .btn:hover { background: var(--fill); border-color: #d1d5db; }
+  .btn:active { background: var(--line); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: var(--blue-d); border-color: var(--blue-d); }
+  .btn.on { color: var(--blue); border-color: var(--blue-l); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .btn.lg { height: 48px; padding: 0 var(--s4); font-size: var(--t-lg); font-weight: 600; }
+  .speaking { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); opacity: 0; }
   .speaking.live { opacity: 1; animation: pulse 1s infinite; }
   @keyframes pulse { 50% { opacity: .3; } }
 
   .gate { position: fixed; inset: 0; background: rgba(17,24,39,.35); display: grid; place-content: center; z-index: 10; }
   .gate[hidden] { display: none; }
-  .gate .card { background: #fff; border-radius: 12px; padding: 36px 44px; text-align: center; border: 1px solid var(--line); }
-  .gate p { color: var(--grey); margin: 14px 0 0; font-size: 16px; }
-  .gate button { font: 600 clamp(20px, 1.8vw, 28px) var(--font); background: var(--ink); color: #fff; border: 0; border-radius: 8px; padding: 16px 34px; cursor: pointer; }
+  .gate .card { background: #fff; border-radius: 16px; padding: var(--s5) var(--s6); text-align: center; border: 1px solid var(--line); max-width: 560px; }
+  .gate p { color: var(--grey); margin: var(--s3) 0 0; font-size: var(--t-md); line-height: 1.5; }
+  .gate .q { color: var(--ink); font-size: var(--t-lg); font-weight: 600; margin: 0; }
+  .gate .row { display: flex; gap: var(--s2); justify-content: center; margin-top: var(--s4); }
+  .gate .msg { min-height: 1.5em; font-size: var(--t-sm); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (max-width: 1600px) { .info .opt { display: none; } .rdk { gap: var(--s3); } }
+  @media (max-height: 950px) { .band { padding-top: var(--s3); } #map3d { height: 26vh; } .tile .v, .stat .num { font-size: 26px; } main { gap: var(--s5); } .col { gap: var(--s3); } }
 </style>
 </head>
 <body>
 <header class="band">
-  <div>
+  <div class="instrbox">
     <div class="instr" id="instr" aria-live="polite">Getting ready</div>
     <div class="sub"><span class="ph" id="phase">Waiting</span><span id="target"></span></div>
   </div>
   <div class="ringbox" aria-label="Session progress">
-    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e5e7eb" stroke-width="8"/>
-      <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round"
-              stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .6s"/></svg>
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#e5e7eb" stroke-width="6"/>
+      <circle id="ring" cx="60" cy="60" r="54" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"
+              stroke-dasharray="339.3" stroke-dashoffset="339.3" style="transition:stroke-dashoffset .6s"/></svg>
     <div class="ringtxt"><span class="num" id="rep">0</span><span id="reps">of —</span></div>
   </div>
 </header>
@@ -118,53 +137,62 @@
     <div class="sec">
       <h2>How the last reach moved</h2>
       <div class="mq">
-        <div class="tile" id="t_sparc"><div class="v">—</div><div class="n">Smoothness</div><div class="x">closer to −1.5 is a fluent reach</div></div>
-        <div class="tile" id="t_peaks"><div class="v">—</div><div class="n">Corrections</div><div class="x">1 means one clean movement</div></div>
-        <div class="tile" id="t_elbow"><div class="v">—</div><div class="n">Elbow opening</div><div class="x">180° is a fully straight arm</div></div>
-        <div class="tile" id="t_sho"><div class="v">—</div><div class="n">Shoulder lift</div><div class="x">how high the upper arm rose</div></div>
-        <div class="tile" id="t_hike" hidden><div class="v">—</div><div class="n">Shoulder hiking</div><div class="x">less is better – keep the shoulder down</div></div>
-        <div class="tile" id="t_trunk"><div class="v">—</div><div class="n">Trunk lean</div><div class="x">less is better – reach with the arm</div></div>
+        <div class="tile" id="t_sparc"><div class="v">—</div><div class="n">Smoothness</div><div class="x">near −1.5 is fluent</div></div>
+        <div class="tile" id="t_peaks"><div class="v">—</div><div class="n">Corrections</div><div class="x">1 is one clean move</div></div>
+        <div class="tile" id="t_elbow"><div class="v">—</div><div class="n">Elbow opening</div><div class="x">180° is fully straight</div></div>
+        <div class="tile" id="t_sho"><div class="v">—</div><div class="n">Shoulder lift</div><div class="x">upper arm height</div></div>
+        <div class="tile" id="t_hike" hidden><div class="v">—</div><div class="n">Shoulder hiking</div><div class="x">less is better</div></div>
+        <div class="tile" id="t_trunk"><div class="v">—</div><div class="n">Trunk lean</div><div class="x">less is better</div></div>
       </div>
     </div>
   </section>
 
   <section class="col">
     <div class="sec">
-      <h2>Your reach map – seen from above</h2>
-      <div class="mapwrap">
-        <svg id="map" viewBox="0 0 420 250" role="img" aria-label="Reach in each direction"></svg>
-        <div class="legend">
-          <span><i style="background:#fff;border:2px solid var(--light)"></i>start</span>
-          <span><i style="background:var(--blue)"></i>now</span>
-          <span><i style="background:#fff;border:2px solid var(--ink)"></i>best</span>
-          <span><i style="background:var(--blue);border:3px solid #fff;outline:2px solid var(--blue)"></i>target</span>
-          <span>── level</span><span>· · · high</span><span>– – low</span></div>
-      </div>
+      <div class="maphead"><h2>Reach space in 3D</h2>
+        <div class="legend"><span><i style="border:2px solid #d1d5db;background:#fff"></i>start</span><span><i style="background:#93a8d8"></i>now</span>
+          <span><i style="border:2px solid #111827;background:#fff"></i>best</span><span><i style="background:var(--blue)"></i>target</span></div></div>
+      <canvas id="map3d" aria-label="3D view of reach in each direction"></canvas>
       <div class="stats">
         <div class="stat"><span class="num" id="succ">—</span><span>clean touches</span></div>
         <div class="stat"><span class="num" id="rt">—</span><span>average reaction</span></div>
         <div class="stat"><span class="num" id="gate">—</span><span>trunk lean allowed</span></div>
       </div>
     </div>
+    <div class="sec">
+      <h2>Current move</h2>
+      <div class="steps" id="steps">
+        <div class="step" data-i="0">Move to target<small>&nbsp;</small></div>
+        <div class="step" data-i="1">Reach now<small>&nbsp;</small></div>
+        <div class="step" data-i="2">Touched<small>&nbsp;</small></div>
+        <div class="step" data-i="3">Return<small>&nbsp;</small></div>
+      </div>
+      <div class="moveline" id="moveline"></div>
+    </div>
     <div class="sec"><h2>Same target, start vs end</h2><div id="pairs"></div></div>
-    <div class="sec"><h2>Progress</h2><div class="feed" id="feed"><div class="ev" style="color:var(--grey)">Milestones appear here</div></div></div>
   </section>
 </main>
 
 <footer class="rdk" aria-label="On-board computing">
-  <span>AI accelerator<b id="bpu">—</b></span>
-  <span>CPU<span class="cores" id="cores"></span><b id="cpu">—</b></span>
-  <span>Body segmentation<b id="segms">—</b></span>
-  <span>Closest body to arm<b id="bodygap">—</b></span>
-  <span>Board<b id="temp">—</b></span>
-  <span>Runs on RDK S100P, no cloud</span>
-  <span class="right"><span class="speaking" id="spk" aria-hidden="true"></span><button class="tbtn" id="vbtn" type="button">Voice off</button><button class="tbtn" id="vtest" type="button">Test voice</button><button class="tbtn" id="fsbtn" type="button">Full screen</button><button class="tbtn act" id="newbtn" type="button">New session</button><button class="tbtn" id="clrbtn" type="button">Clear history</button></span>
+  <div class="info">
+    <span>AI accelerator<b id="bpu">—</b></span>
+    <span>CPU<span class="cores" id="cores"></span><b id="cpu">—</b></span>
+    <span>Body segmentation<b id="segms">—</b></span>
+    <span>Closest body<b id="bodygap">—</b></span>
+    <span class="opt">Board<b id="temp">—</b></span>
+    <span class="opt">RDK S100P · no cloud</span>
+  </div>
+  <span class="right"><span class="speaking" id="spk" aria-hidden="true"></span>
+    <button class="btn" id="vbtn" type="button">Voice off</button><button class="btn" id="vtest" type="button">Test voice</button>
+    <button class="btn" id="fsbtn" type="button">Full screen</button><button class="btn" id="clrbtn" type="button">Clear history</button>
+    <button class="btn primary" id="newbtn" type="button">New session</button></span>
 </footer>
+
 <div class="gate" id="askov" hidden><div class="card"><p class="q" id="askq"></p>
-  <p id="askd"></p><div class="row"><button id="askyes" type="button">Start</button><button id="askno" class="ghost" type="button">Cancel</button></div>
+  <p id="askd"></p><div class="row"><button id="askno" class="btn" type="button">Cancel</button><button id="askyes" class="btn primary" type="button">Start</button></div>
   <p id="askmsg" class="msg"></p></div></div>
 
-<div class="gate" id="gateov"><div class="card"><button id="vstart" type="button">Turn voice on</button>
+<div class="gate" id="gateov"><div class="card"><button id="vstart" class="btn primary lg" type="button">Turn voice on</button>
   <p>The coach reads each instruction aloud</p></div></div>
 
 <script>
@@ -268,56 +296,112 @@ $("clrbtn").onclick = () => ask("Clear the old session history?",
 $("vbtn").onclick = () => setVoice(!voice.on);
 $("vtest").onclick = () => { if (!voice.on) setVoice(true); else say("This is the coach voice. Reach and touch the gripper.", true); };
 
-/* ---------------- reach map ---------------- */
-function drawMap(dirs, target) {
-  const svg = $("map"), cx = 210, cy = 232, R = 200, lo = 50, hi = 125;
-  const rr = (p) => R * Math.max(0, Math.min(1, ((p ?? lo) - lo) / (hi - lo)));
-  const pt = (az, p) => { const a = (az - 90) * Math.PI / 180; return [cx + rr(p) * Math.cos(a), cy + rr(p) * Math.sin(a)]; };
-  let s = "";
-  for (const p of [75, 100, 125]) {
-    const r = rr(p);
-    s += `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#e5e7eb" stroke-width="${p === 100 ? 1.5 : 1}" ${p === 100 ? "" : 'stroke-dasharray="3 5"'}/>`;
-    s += `<text x="${cx + r - 2}" y="${cy - 4}" font-size="11" fill="#6b7280" text-anchor="end">${p}%</text>`;
+/* ---------------- one-line instruction: shrink to fit ---------------- */
+function fitInstr() {
+  const el = $("instr"), max = Math.min(80, window.innerHeight * 0.085), min = 22;
+  let size = max;
+  el.style.fontSize = size + "px";
+  while (size > min && el.scrollWidth > el.clientWidth + 1) { size -= 2; el.style.fontSize = size + "px"; }
+}
+window.addEventListener("resize", fitInstr);
+
+/* ---------------- 3D reach map (canvas, no libraries) ---------------- */
+const map = { dirs: {}, target: "", t0: performance.now() };
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function drawMap3d(now) {
+  const cv = $("map3d"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const yaw = (still ? -20 : -20 + 22 * Math.sin((now - map.t0) / 9000)) * Math.PI / 180;   // slow, subtle sway
+  const pitch = 34 * Math.PI / 180;
+  const S = Math.min(W / 2.5, H / 1.3) / 125;       // px per % of reach
+  const ox = W * 0.46, oy = H * 0.84;
+  const P = (x, y, z) => {                           // x right, y forward (away from patient), z up; % units
+    const xr = x * Math.cos(yaw) - y * Math.sin(yaw), yr = x * Math.sin(yaw) + y * Math.cos(yaw);
+    return [ox + S * xr, oy - S * (z * Math.cos(pitch) + yr * Math.sin(pitch))];
+  };
+  const dirv = (az, el, r) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return [r * Math.cos(e) * Math.sin(a), r * Math.cos(e) * Math.cos(a), r * Math.sin(e)]; };
+  const path = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
+  // reference shells: floor rings + one vertical arc, light
+  g.lineWidth = 1; g.font = "500 11px Inter, -apple-system, sans-serif"; g.textAlign = "center";
+  for (const r of [60, 100, 120]) {
+    const ring = []; for (let a = -90; a <= 90; a += 5) ring.push(P(...dirv(a, 0, r)));
+    g.strokeStyle = r === 100 ? "#d1d5db" : "#e5e7eb"; g.setLineDash(r === 100 ? [] : [3, 4]); path(ring); g.stroke();
+    const arc = []; for (let e = 0; e <= 60; e += 5) arc.push(P(...dirv(0, e, r)));
+    g.strokeStyle = "#eef0f3"; path(arc); g.stroke();
+    const [lx, ly] = P(...dirv(90, 0, r)); g.setLineDash([]); g.fillStyle = "#9ca3af"; g.fillText(r + "%", lx + 14, ly + 4);
   }
-  s += `<circle cx="${cx}" cy="${cy}" r="6" fill="#111827"/><text x="${cx - 12}" y="${cy + 4}" font-size="12" fill="#6b7280" text-anchor="end">you</text>`;
-  const keys = Object.keys(dirs || {});
-  const tgt = (target || "").split(" ").slice(1).join(" ");
-  const tgtPct = parseFloat(target || "") || null;
-  const seen = {}, labels = [];
-  for (const k of keys) {
-    const d = dirs[k] || {}, { az, el } = azel(k);
-    const off = (seen[az] = (seen[az] || 0) + 1) - 1;            // several elevations share one azimuth: fan them slightly
-    const a2 = az + (off ? (off % 2 ? 1 : -1) * 7 * Math.ceil(off / 2) : 0);
-    const on = k === tgt;
-    const [ex, ey] = pt(a2, hi), [nx, ny] = pt(a2, d.end_edge_pct);
-    const dashS = el > 3 ? 'stroke-dasharray="2 5"' : el < -3 ? 'stroke-dasharray="9 4"' : "";
-    s += `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#f3f4f6" stroke-width="8" stroke-linecap="round"/>`;
-    if (d.end_edge_pct != null) s += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${on ? "#2563eb" : "#93a8d8"}" stroke-width="${on ? 5 : 4}" stroke-linecap="round" ${dashS}/>`;
-    if (d.start_edge_pct != null) { const [sx, sy] = pt(a2, d.start_edge_pct); s += `<circle cx="${sx}" cy="${sy}" r="5" fill="#fff" stroke="#d1d5db" stroke-width="2.5"/>`; }
-    if (d.best_pct) { const [bx, by] = pt(a2, d.best_pct); s += `<circle cx="${bx}" cy="${by}" r="5.5" fill="#fff" stroke="#111827" stroke-width="2"/>`; }
-    if (on) { const [tx, ty] = pt(a2, tgtPct || hi); s += `<circle cx="${tx}" cy="${ty}" r="8" fill="#2563eb" stroke="#fff" stroke-width="3"/>`; }
-    if (!off) {
-      const [lx, ly] = pt(az, hi + 17);
-      const name = az === 0 ? "ahead" : (Math.abs(az) + "° " + (az > 0 ? "right" : "left"));
-      labels.push(`<text x="${lx}" y="${ly}" font-size="13" fill="#6b7280" text-anchor="middle">${esc(name)}</text>`);
+  g.setLineDash([]);
+  // seated person at the shoulder origin
+  const [px, py] = P(0, 0, 0), [hx, hy] = P(0, -6, 14), [bx, by] = P(0, -6, -22);
+  g.strokeStyle = "#111827"; g.lineWidth = 3; g.lineCap = "round"; path([[hx, hy + 6], [bx, by]]); g.stroke();
+  g.beginPath(); g.arc(hx, hy, 5, 0, 7); g.fillStyle = "#111827"; g.fill();
+  g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill();
+  // rays, back to front
+  const keys = Object.keys(map.dirs || {});
+  const tgt = (map.target || "").split(" ").slice(1).join(" "), tgtPct = parseFloat(map.target || "") || null;
+  const items = keys.map(k => { const { az, el } = azel(k); const d = map.dirs[k] || {}; const end = dirv(az, el, 125); return { k, az, el, d, depth: P(...end)[1] }; })
+                    .sort((a, b) => a.depth - b.depth);
+  const labelled = new Set();
+  for (const it of items) {
+    const on = it.k === tgt, { az, el, d } = it;
+    const o = P(0, 0, 0), e = P(...dirv(az, el, 125));
+    g.lineCap = "round";
+    g.strokeStyle = on ? "rgba(37,99,235,.18)" : "#f1f2f4"; g.lineWidth = on ? 8 : 6; path([o, e]); g.stroke();
+    if (d.end_edge_pct != null) { g.strokeStyle = on ? "#2563eb" : "#93a8d8"; g.lineWidth = on ? 4 : 3; path([o, P(...dirv(az, el, d.end_edge_pct))]); g.stroke(); }
+    const dot = (pct, fill, stroke, r, w) => { if (pct == null) return; const [x, y] = P(...dirv(az, el, pct)); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } };
+    dot(d.start_edge_pct, "#fff", "#d1d5db", 4.5, 2);
+    dot(d.best_pct || null, "#fff", "#111827", 5, 2);
+    if (on) dot(tgtPct || 100, "#2563eb", "#fff", 7, 2.5);
+    const name = dirName(it.k);
+    if (!labelled.has(name)) {
+      labelled.add(name);
+      const [lx, ly] = P(...dirv(az, el, 138));
+      g.fillStyle = on ? "#111827" : "#6b7280"; g.font = (on ? "600 " : "500 ") + "12px Inter, -apple-system, sans-serif"; g.fillText(name, lx, ly);
     }
   }
-  s += labels.join("");
-  if (!keys.length) s += `<text x="${cx}" y="120" font-size="15" fill="#6b7280" text-anchor="middle">Directions appear once your reach is measured</text>`;
-  svg.innerHTML = s;
+  if (!keys.length) { g.fillStyle = "#6b7280"; g.font = "500 14px Inter, -apple-system, sans-serif"; g.fillText("Directions appear once your reach is measured", W / 2, H / 2); }
+  requestAnimationFrame(drawMap3d);
 }
 
-/* ---------------- rendering ---------------- */
-function tile(id, val, cls) { const t = $(id); const v = t.querySelector(".v"); v.textContent = val; v.classList.remove("good", "warn"); if (cls) v.classList.add(cls); }
+/* ---------------- current move stepper ---------------- */
+const STAGE = { moving: 0, reach: 1, touched: 2, missed: 2, returning: 3 };
+let repStart = Date.now() / 1000, lastRep = null, lastLine = "";
+function renderMove(s) {
+  const st = s.move_stage || "", idx = STAGE[st];
+  const el = [...document.querySelectorAll(".step")];
+  el[2].firstChild.nodeValue = st === "missed" ? "Missed" : "Touched";
+  el.forEach((e, i) => {
+    e.classList.toggle("done", idx != null && i < idx);
+    e.classList.toggle("now", idx != null && i === idx);
+    e.classList.toggle("missed", st === "missed" && i === 2);
+    const sm = e.querySelector("small");
+    sm.textContent = (i === 1 && st === "reach" && s.move_t) ? `${Math.max(0, Date.now() / 1000 - s.move_t).toFixed(0)} s` : (st === "rest" && i === 0 ? "Rest – relax your arm" : " ");
+  });
+}
+function renderMoveLine(evs) {
+  const ev = (evs || []).find(e => (e.t == null || e.t >= repStart - 1) && /personal best|level up|unlocked|relax|shoulder|sit back|rest/i.test(e.text));
+  const text = ev ? friendly(ev.text) : "";
+  const ml = $("moveline");
+  if (text !== lastLine) {
+    ml.textContent = text; ml.className = "moveline" + (ev ? (/personal best|level up|unlocked/i.test(ev.text) ? " best" : " warnl") + " new" : "");
+    lastLine = text;
+  }
+}
+
+/* ---------------- other panels ---------------- */
+function tile(id, val, cls) { const v = $(id).querySelector(".v"); v.textContent = val; v.classList.remove("good", "warn"); if (cls) v.classList.add(cls); }
 function renderMQ(q) {
   q = q || {};
   tile("t_sparc", fx(q.sparc, 2), q.sparc == null ? "" : q.sparc > -2 ? "good" : q.sparc < -3.5 ? "warn" : "");
   tile("t_peaks", q.n_peaks == null ? dash : String(q.n_peaks), q.n_peaks == null ? "" : q.n_peaks <= 1 ? "good" : q.n_peaks >= 4 ? "warn" : "");
   tile("t_elbow", fx(q.elbow_ext_max_deg, 0, "°"));
   tile("t_sho", fx(q.shoulder_elev_max_deg, 0, "°"));
-  const hasHike = q.shoulder_hike_cm != null;
-  $("t_hike").hidden = !hasHike;
-  if (hasHike) tile("t_hike", fx(q.shoulder_hike_cm, 1, " cm"), q.shoulder_hike_cm > 2 ? "warn" : "good");
+  const hike = q.shoulder_hike_cm != null;
+  $("t_hike").hidden = !hike;
+  if (hike) tile("t_hike", fx(q.shoulder_hike_cm, 1, " cm"), q.shoulder_hike_cm > 2 ? "warn" : "good");
   tile("t_trunk", fx(q.trunk_disp_max_cm, 1, " cm"), q.trunk_disp_max_cm == null ? "" : q.trunk_disp_max_cm > 5 ? "warn" : "");
 }
 function renderPairs(pairs) {
@@ -326,15 +410,7 @@ function renderPairs(pairs) {
                                          : `<span class="warn">${r.touched ? "leaned" : "missed"}</span>`;
   const name = t => t ? dirName(t) + ", " + ((t.match(/^\d+%/) || [""])[0]) : dash;
   $("pairs").innerHTML = '<table><tr class="hd"><td>Target</td><td>Start</td><td>End</td></tr>' +
-    pairs.slice(0, 4).map(p => `<tr><td>${esc(name(p.target))}</td><td>${cell(p.baseline)}</td><td>${cell(p.retest)}</td></tr>`).join("") + "</table>";
-}
-function evClass(t) { return /personal best|level up|unlocked|complete/i.test(t) ? "best" : /sit back|relax|shoulder down|no touch|rest/i.test(t) ? "warnbar" : ""; }
-let shownTop = null;
-function renderFeed(evs) {
-  if (!evs || !evs.length) return;
-  const top = evs[0].id;
-  $("feed").innerHTML = evs.slice(0, 4).map((e, i) => `<div class="ev ${evClass(e.text)} ${i === 0 && top !== shownTop ? "new" : ""}">${esc(friendly(e.text))}</div>`).join("");
-  shownTop = top;
+    pairs.slice(0, 3).map(p => `<tr><td>${esc(name(p.target))}</td><td>${cell(p.baseline)}</td><td>${cell(p.retest)}</td></tr>`).join("") + "</table>";
 }
 function renderRdk(s) {
   const r = s.rdk || {};
@@ -343,10 +419,10 @@ function renderRdk(s) {
   $("temp").textContent = fx(r.temp_c_max, 0, " °C");
   $("segms").textContent = fx(s.seg_ms, 1, " ms");
   $("bodygap").textContent = fx(s.body_gap_cm, 0, " cm");
-  $("cores").innerHTML = (r.cpu_pct_per_core || []).map(c => `<i style="height:${Math.max(1, Math.min(14, 14 * (c || 0) / 100))}px" title="${Math.round(c || 0)} %"></i>`).join("");
+  $("cores").innerHTML = (r.cpu_pct_per_core || []).map(c => `<i style="height:${Math.max(1, Math.min(12, 12 * (c || 0) / 100))}px"></i>`).join("");
 }
 
-let lastInstr = null, lastEv = null, first = true, lastMap = "";
+let lastInstr = null, lastEv = null, first = true;
 async function tick() {
   try {
     const s = await (await fetch("state.json?" + Date.now(), { cache: "no-store" })).json();
@@ -354,26 +430,26 @@ async function tick() {
     if (s.instr_id !== lastInstr) {
       $("instr").textContent = instr;
       $("instr").classList.toggle("reach", /reach and touch/i.test(instr));
+      fitInstr();
       if (!first) { if (/reach and touch/i.test(instr)) chime("go"); say(instr, true); }
       lastInstr = s.instr_id;
     }
+    if (s.rep !== lastRep) { repStart = Date.now() / 1000; lastRep = s.rep; }
     $("phase").textContent = s.status === "done" ? "Done" : (PHASE[s.phase || ""] || s.phase);
     $("target").textContent = s.target ? "Target: " + dirName(s.target) + ", " + ((s.target.match(/^\d+%/) || [""])[0]) + " of your reach" : "";
-    $("newbtn").disabled = s.status === "running"; $("clrbtn").disabled = s.status === "running";
     $("rep").textContent = s.rep ?? 0;
     $("reps").textContent = "of " + (s.reps || dash);
-    const frac = s.reps ? Math.min(1, (s.rep || 0) / s.reps) : 0;
-    $("ring").setAttribute("stroke-dashoffset", String(326.7 * (1 - frac)));
+    $("ring").setAttribute("stroke-dashoffset", String(339.3 * (1 - (s.reps ? Math.min(1, (s.rep || 0) / s.reps) : 0))));
     $("succ").textContent = s.success_pct == null ? dash : s.success_pct + "%";
     $("rt").textContent = fx(s.mean_reaction_s, 1, " s");
     $("gate").textContent = fx(s.trunk_gate_cm, 0, " cm");
-    const mapKey = JSON.stringify([s.directions, s.target]);
-    if (mapKey !== lastMap) { drawMap(s.directions, s.target); lastMap = mapKey; }
+    map.dirs = s.directions || {}; map.target = s.target || "";
     renderMQ(s.mq_last);
     renderPairs(s.retest_pairs);
+    renderMove(s);
     const evs = s.events || [];
+    renderMoveLine(evs);
     const top = evs.length ? evs[0].id : null;
-    renderFeed(evs);
     if (top !== lastEv) {
       if (!first && top != null) {
         const fresh = evs.filter(e => lastEv == null || e.id > lastEv).reverse();
@@ -392,7 +468,8 @@ async function tick() {
   img.onerror = () => { $("camempty").hidden = false; img.hidden = true; };
   img.src = "frame.jpg?" + Date.now();
 }
-drawMap({}, "");
+if (document.fonts) document.fonts.ready.then(fitInstr);
+requestAnimationFrame(drawMap3d);
 setInterval(tick, 400); tick();
 </script>
 </body>

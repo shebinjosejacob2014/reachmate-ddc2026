@@ -3,7 +3,8 @@
 
   python tools/live_server.py [--port 8080] [--session-args "--init-hand left --reps 12 --shadow --demo ..."]
 Serves tools/live_page.html and logs/live/{state.json, frame.jpg} (written by the session, live_state.py).
-POST api/start  starts one session (logs/run_session.sh) if none is running (the page asks for confirmation).
+POST api/start  clears the history (as api/clear) and starts one session (logs/run_session.sh) if none is running
+                (the page asks for confirmation).
 POST api/clear  archives the previous session's screen state and the patient's reach history, then resets them.
 Never commands the arm itself; the session it starts runs all of its own preflight and safety checks.
 """
@@ -81,14 +82,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _patient(self) -> str:
+        pat = shlex.split(self.session_args) + ["--patient", "demo"]
+        return pat[pat.index("--patient") + 1]
+
     def do_POST(self):
         try:
-            if self.path.rstrip("/").endswith("/api/start"):
+            if self.path.rstrip("/").endswith("/api/start"):          # a new session starts from a clean history
+                cleared = clear_history(self._patient())
+                if not cleared["ok"]:
+                    self._json(200, cleared)
+                    return
                 self._json(200, start_session(self.session_args))
             elif self.path.rstrip("/").endswith("/api/clear"):
-                pat = (shlex.split(self.session_args) + ["--patient", "demo"])
-                patient = pat[pat.index("--patient") + 1]
-                self._json(200, clear_history(patient))
+                self._json(200, clear_history(self._patient()))
             else:
                 self._json(404, {"ok": False, "message": "unknown action"})
         except Exception as e:  # noqa: BLE001 - report to the page, never crash the server
@@ -102,6 +109,9 @@ def main():
     a = ap.parse_args()
     os.makedirs(LIVE, exist_ok=True)
     shutil.copy(PAGE, os.path.join(LIVE, "index.html"))
+    assets = os.path.join(os.path.dirname(PAGE), "live_assets")   # bundled font etc. (board is offline)
+    if os.path.isdir(assets):
+        shutil.copytree(assets, os.path.join(LIVE, "assets"), dirs_exist_ok=True)
     Handler.session_args = a.session_args
     srv = http.server.ThreadingHTTPServer(("0.0.0.0", a.port), functools.partial(Handler, directory=LIVE))
     print(f"live screen on http://0.0.0.0:{a.port}  (Ctrl-C to stop)", flush=True)
