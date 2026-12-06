@@ -14,6 +14,9 @@ import time
 import urllib.request
 
 SAME_TEXT_GAP_S = 8.0          # the same sentence is not repeated within this time (sessions repeat prompts)
+GUIDANCE_GAP_S = 60.0          # seat / position guidance: at most once a minute, whatever the numbers in it
+GUIDANCE = re.compile(r"please move|move the chair|move about|turn the chair|sit (down|in the chair)|too close|"
+                      r"shoulders? \d+ cm|left shoulder|good position|hands in your lap and keep", re.I)
 SKIP_EVENTS = re.compile(r"^touch!|^no touch", re.I)
 
 
@@ -63,9 +66,14 @@ def main() -> None:
         now = time.monotonic()
         for line in lines:
             text = clean(line)
-            if not text or now - said.get(text, -1e9) < SAME_TEXT_GAP_S:
+            if not text:
                 continue
-            said[text] = now
+            guidance = bool(GUIDANCE.search(text))
+            key = re.sub(r"\d+", "#", text.lower())             # numbers changing every frame are the same message
+            key = "guidance:" + GUIDANCE.search(text).group(0).lower() if guidance else key
+            if now - said.get(key, -1e9) < (GUIDANCE_GAP_S if guidance else SAME_TEXT_GAP_S):
+                continue
+            said[key] = now
             if "REACH" in line.upper() and speaker is not None and speaker.poll() is None:
                 speaker.terminate()                          # the go-signal must not wait behind older speech
             speaker = subprocess.Popen(["say", "-v", a.voice, "-r", str(a.rate), text])
