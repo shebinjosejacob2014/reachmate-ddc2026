@@ -292,7 +292,14 @@ function chime(kind) {
     });
   } catch (e) { /* audio is optional */ }
 }
-function setVoice(on) {
+/* Only one copy of the page may speak: several open tabs played every clip slightly apart (an "echo").
+   The tab that turns voice on tells the others (same browser) to turn theirs off. */
+const tabId = Math.random().toString(36).slice(2);
+const voiceChan = ("BroadcastChannel" in window) ? new BroadcastChannel("reachmate-voice") : null;
+if (voiceChan) voiceChan.onmessage = (e) => { if (e.data && e.data.claim && e.data.id !== tabId && voice.on) setVoice(false, true); };
+function setVoice(on, fromOtherTab) {
+  if (on && voiceChan && !fromOtherTab) voiceChan.postMessage({ claim: true, id: tabId });
+  if (!on && clipAudio) { clipAudio.pause(); clipAudio = null; }
   voice.on = on;
   $("vbtn").textContent = on ? "Voice on" : "Voice off";
   $("vbtn").classList.toggle("on", on);
