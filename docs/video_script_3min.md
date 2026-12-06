@@ -28,7 +28,7 @@ Total ≈ 60–75 min. Shots marked ⚙ move the arm: nobody near the arm except
 | S10 | Page close-ups: 3D reach map rotating, current-move stepper, movement tiles, on-board strip (BPU/CPU), event "New personal best" / "Level up" | SCR (zoom in editing) | live screen, adaptation, RDK load | recorded in S1 | – |
 | S11 | End-of-session report: "Same target, start vs end", success, reaction | SCR + terminal REPORT lines | fair re-test | end of S1 | – |
 | S12 | Body segmentation overlay picture + closest-body numbers | SCR: open `logs/images/seg_overlay.jpg` | BPU person segmentation + depth body cloud | Finder/Preview | – |
-| S13 | Calibration fit overlay (arm model drawn on the depth image) | SCR: `calib/captures_20261206c/*_fit.jpg` | 3 mm arm-shape calibration | Preview | – |
+| S13 | Calibration fit overlay (arm model drawn on the depth image) | SCR: `calib/captures_20261206/center0_fit.jpg` | 3 mm arm-shape calibration | Preview | – |
 | S14 | Benchmark card + the report | SCR: `reports/RDK_vs_RaspberryPi.md`, `reports/bench_compute.json` | real RDK numbers | open files | – |
 | S15 | Simulator run + tests passing | SCR: terminal `python tools/sim_session.py --demo --reps 4` (board), `pytest` → 269 passed | reproducibility, verification | terminal | – |
 | S16 | Development evidence: GitHub commit list (fix: camera knock, trunk glitch, retry…), a log with the found bug, the fix diff | SCR: github.com repo commits page | AI-native development + manual verification | browser | – |
