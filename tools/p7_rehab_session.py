@@ -665,7 +665,10 @@ def run(c, a, p7, lim, dry: bool):
                         if a.adaptive:
                             from adapt_agent import direction_of
                             from adapt_core import AdaptCore, Option
-                            priors = AdaptCore.load_priors(patient_file)
+                            # demo: start fresh every session. History is stored in % of the reach measured in
+                            # that session, which varied 15-28 cm between sessions (2026-12-06): old estimates then
+                            # start the patient at targets they cannot reach.
+                            priors = {} if getattr(a, "demo", False) else AdaptCore.load_priors(patient_file)
                             agent = AdaptCore([Option(direction_of(nm), float(nm.split("%")[0]) / 100.0, nm)
                                                for nm in names], n_reps=a.reps, priors=priors,
                                               unlock_all=getattr(a, "demo", False))
