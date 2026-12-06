@@ -83,11 +83,12 @@ def test_retry_waits_for_visible_wrists():
 
 
 def test_seat_guidance():
-    assert ps.seat_guidance(0.86) is None
+    assert ps.seat_guidance(0.86) is None and ps.seat_guidance(1.05) is None
     assert "back" in ps.seat_guidance(0.40)
     assert "closer" in ps.seat_guidance(1.20)
+    assert "back" in ps.seat_guidance(0.80)
     assert "sit down" in ps.seat_guidance(0.48, standing=True)   # standing in front of the chair (2026-12-06)
-    assert ps.seat_guidance(0.86) == ps.seat_guidance(0.86)       # stable text: no per-frame repeats
+    assert ps.seat_guidance(0.95) == ps.seat_guidance(0.95)       # stable text: no per-frame repeats
 
 
 def test_is_standing():

@@ -20,7 +20,7 @@ from session_watch import SessionWatcher  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 STOP = os.path.join(ROOT, "STOP_PREVIEW")
-SEAT_GOOD_M = (0.80, 0.92)       # training-shoulder distance from the arm base (most targets in simulation)
+SEAT_GOOD_M = (0.85, 1.10)       # training-shoulder distance from the arm base (same range as the session)
 TURN_OK_DEG = 25.0               # chest within this of facing the arm base
 STEADY_S = 2.0
 
@@ -52,9 +52,9 @@ def main():
                 if turn > TURN_OK_DEG:
                     msg = f"Turn the chair about {turn:.0f} deg to face the arm (gripper straight in front of your chest)"
                 elif d > SEAT_GOOD_M[1]:
-                    msg = f"Left shoulder {100 * d:.0f} cm from the arm's base plate - move about {100 * (d - 0.86):.0f} cm closer"
+                    msg = f"Left shoulder {100 * d:.0f} cm from the arm's base plate - move about {100 * (d - 1.10):.0f} cm closer"
                 elif d < SEAT_GOOD_M[0]:
-                    msg = f"Left shoulder {100 * d:.0f} cm from the arm's base plate - move about {100 * (0.86 - d):.0f} cm back"
+                    msg = f"Left shoulder {100 * d:.0f} cm from the arm's base plate - move about {100 * (0.85 - d):.0f} cm back"
                 else:
                     msg = f"Good position - facing the arm, left shoulder {100 * d:.0f} cm from its base plate"
             if msg != last:
