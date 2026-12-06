@@ -192,8 +192,8 @@
   <p id="askd"></p><div class="row"><button id="askno" class="btn" type="button">Cancel</button><button id="askyes" class="btn primary" type="button">Start</button></div>
   <p id="askmsg" class="msg"></p></div></div>
 
-<div class="gate" id="gateov"><div class="card"><button id="vstart" class="btn primary lg" type="button">Turn voice on</button>
-  <p>The coach reads each instruction aloud</p></div></div>
+<div class="gate" id="gateov"><div class="card"><button id="vstart" class="btn primary lg" type="button">Start full screen</button>
+  <p>The coach voice plays from the computer speakers</p></div></div>
 
 <script>
 "use strict";
@@ -263,7 +263,7 @@ function setVoice(on) {
     say("Voice on. I will read each instruction.", true);
   } else if (window.speechSynthesis) { voice.queue = []; speechSynthesis.cancel(); }
 }
-$("vstart").onclick = () => { setVoice(true); fullScreen(true); };
+$("vstart").onclick = () => { $("gateov").hidden = true; fullScreen(true); };   // the Mac speaks (tools/mac_voice.py); page voice stays off
 function fullScreen(on) {
   try {
     if (on && !document.fullscreenElement) document.documentElement.requestFullscreen();
