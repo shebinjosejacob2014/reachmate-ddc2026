@@ -83,7 +83,7 @@ p7:                               # AIRBOT P7 (event arm), Ethernet gRPC; read w
     # night_park_flip (2026-12-06): wrist flipped back (J5 0, J7 -60), gripper ~66 deg down, >= 8 deg end-stop
     #   margins, gripper >= 15 cm up; the tag faces away -> the session checks the tag at center.
     night_park_flip: [89.3, -20.0, 0.0, -12.0, 0.0, -36.0, -60.0]
-    night_park_flip_j7: [89.3, -20.0, 0.0, -12.0, 0.0, -36.0, -15.0]   # night_park_flip with J7 turned +45 deg
+    night_park_flip_j7: [89.3, -20.0, 0.0, -12.0, 0.0, -36.0, -82.0]   # night_park_flip, J7 turned the other way to its margin (-90 + 8)
     # init_home: retracted start for the hand initialiser (gripper ~25 cm out, 45 cm up, upright): with the
     # patient seated close, the center pose was only 84 mm from the outstretched forearm; this one is 163 mm.
     init_home: [90.0, 21.5, 0.0, -2.4, 90.0, -2.5, 0.0]
