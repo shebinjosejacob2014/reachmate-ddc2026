@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ReachMate judging video</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans", "Helvetica Neue", Arial, "PingFang SC", sans-serif; color: #1f2333; font-size: 10.6pt; line-height: 1.42; }
+  .page { width: 210mm; height: 297mm; padding: 0 0 14mm; position: relative; page-break-after: always; overflow: hidden; }
+  .page:last-child { page-break-after: auto; }
+  .band { background: #efebfb; border-left: 3.2mm solid #b3261e; padding: 8mm 15mm 6mm 15mm; }
+  .kicker { color: #4733a8; font-weight: 700; font-size: 8.5pt; letter-spacing: .02em; }
+  h1 { margin: 2mm 0 1mm; font-size: 25pt; line-height: 1.1; color: #1b1a33; }
+  .sub { color: #555; font-size: 9pt; }
+  .body { padding: 4mm 15mm 0 15mm; }
+  .sec { border-top: 1px solid #ddd; padding-top: 2.6mm; margin-top: 2.6mm; }
+  .sec:first-child { border-top: 0; margin-top: 0; }
+  .sec h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 1mm; font-size: 15.5pt; color: #1b1a33; }
+  .sec h2 span { font: 9pt "Menlo", monospace; color: #4733a8; font-weight: 400; }
+  .cue { color: #555; font-size: 8.2pt; margin: 1.4mm 0 .6mm; }
+  .cue b { color: #b3261e; font-weight: 700; }
+  .vo { margin: 0 0 1mm; }
+  .new { background: #fff6d6; border-radius: 2px; padding: 0 1px; }
+  .card { background: #efebfb; border-radius: 3mm; padding: 3mm 4mm; margin-top: 3mm; font-size: 9.4pt; }
+  .card h3 { margin: 0 0 1mm; font-size: 10.5pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; margin-top: 2mm; }
+  th { background: #efebfb; color: #4733a8; text-align: left; padding: 2mm; font-size: 7.8pt; letter-spacing: .03em; }
+  td { padding: 1.6mm 2mm; border-bottom: 1px solid #eee; vertical-align: top; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  .foot { position: absolute; bottom: 6mm; left: 15mm; right: 15mm; border-top: 1px solid #ddd; padding-top: 2mm; display: flex; justify-content: space-between; font-size: 7.8pt; font-weight: 700; color: #555; }
+  .ref h3 { color: #4733a8; font-size: 10pt; margin: 2.4mm 0 .6mm; }
+  .ref p { margin: 0 0 1mm; font-size: 9pt; }
+  .mono { font: 8.6pt "Menlo", monospace; line-height: 1.7; }
+  .legend { font-size: 8pt; color: #555; margin-top: 2mm; }
+</style></head><body>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <div class="band"><div class="kicker">CODERS CAFE &nbsp;/&nbsp; DDC 2026</div>
+    <h1>ReachMate judging video</h1>
+    <div class="sub">0:00 to 3:00 &nbsp;|&nbsp; Read the larger text. Smaller lines are editing cues. <span class="new">Highlighted</span> = changed or added in v3.</div></div>
+  <div class="body">
+    <div class="sec"><h2>The problem <span>0:00 - 0:30</span></h2>
+      <div class="cue">S1 / S18 Open on real footage of a seated reach. China stroke-data card, then the workforce card.</div>
+      <p class="vo">In 2023, China had an estimated 4.2 million new strokes, and 26.7 million people were living with stroke. Recovering an arm takes many guided, challenging repetitions. In one rehabilitation study, sessions with functional arm practice averaged 32 repetitions, <span class="new">and China has only about 3.6 rehabilitation therapists for every 100,000 people. More repetitions alone don't help either: the difficulty has to keep pace with the patient.</span></p></div>
+
+    <div class="sec"><h2>Our solution <span>0:30 - 0:45</span></h2>
+      <div class="cue">S18 / S1 Show the P7, the depth camera, and the title card with the Chinese subtitle.</div>
+      <p class="vo">We're Coders Cafe. ReachMate uses an AIRBOT P7 and one depth camera to coach a seated reach. It measures how the person moves and sets every next target to suit them<span class="new">, so one therapist can supervise several stations and patients can keep practising between visits.</span></p></div>
+
+    <div class="sec"><h2>The live demo <span>0:45 - 1:55</span></h2>
+      <div class="cue">S3 / S2 / S4 Gripper tag, seat check, three baseline reaches. Keep the coach voice audible.</div>
+      <p class="vo">First, the gripper's ArUco marker checks the camera-to-arm alignment. If it's off, the session waits. Once you're seated, the camera measures three comfortable reaches while the arm stays still.</p>
+      <div class="cue">S5 / S6 Side and high targets, the stationary gripper, a fingertip touch, <span class="new">the voice cue and "Touched" on screen</span> (no chime).</div>
+      <p class="vo">ReachMate then finds targets in three dimensions, within the arm's workspace. The gripper faces you, and the arm's own joint torques pick up a light touch.</p>
+      <div class="cue">S10 <b>Must capture:</b> a "Level up" or "New personal best" event on screen.</div>
+      <p class="vo">The coach aims for about eighty percent success: a good reach moves the next target farther, a struggle brings it closer.</p>
+      <div class="cue">S7 / S8 Forward lean and raised shoulder, paired with the actual voice and screen feedback.</div>
+      <p class="vo">It flags trunk lean and shoulder lifting, and leaves leaning attempts out of the score.</p>
+      <div class="cue">S10 <span class="new">Movement-quality tiles after a reach.</span></div>
+      <p class="vo"><span class="new">Every reach is measured in 3D: smoothness, corrections, elbow extension and trunk lean.</span></p>
+      <div class="cue">S9 Recorded hold and resume, <span class="new">then the red "Stop session" button braking the arm and "New session" restarting.</span></div>
+      <p class="vo"><span class="new">Every path is checked against the person's 3D body.</span> If the hand moves, the arm pauses gently and resumes once it's back at rest<span class="new">, and the Stop button brakes it at any time.</span></p>
+      <div class="cue">S11 Same-target comparison in the report.</div>
+      <p class="vo">At the end, repeating the starting targets lets us compare the same task at the start and finish.</p></div>
+  </div>
+  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>1 / 4</span></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <div class="band"><div class="kicker">CODERS CAFE &nbsp;/&nbsp; NARRATION CONTINUED</div>
+    <h1>On-device results</h1><div class="sub">1:55 to 3:00 &nbsp;|&nbsp; Show the measured outputs alongside the narration.</div></div>
+  <div class="body">
+    <div class="sec"><h2>What runs on the RDK <span>1:55 - 2:20</span></h2>
+      <div class="cue">S10 / S12 / S14 The S100P, segmentation overlay, on-board load strip, benchmark card.</div>
+      <p class="vo">Everything runs locally on one D-Robotics RDK S100P. Its BPU runs body pose and person segmentation in about 2.6 milliseconds each. We combine those outputs with depth to track the body in 3D. The full pipeline runs at thirty frames per second, alongside fifty-hertz arm control<span class="new">, using only 27 percent of the CPU and 6.5 percent of the BPU.</span></p></div>
+
+    <div class="sec"><h2>What we built and verified on-site <span>2:20 - 2:50</span></h2>
+      <div class="cue">S13 / S15 / S16 An AI draft, the reviewed fix, real testing. <span class="new">Put the eight-session result on screen.</span></div>
+      <p class="vo"><span class="new">Here in Shanghai we built the adaptive coach, 3D target search, movement analysis, body segmentation and this live screen</span>, with an AI coding assistant. When someone behind the participant confused the tracker, we reproduced the glitch, reviewed the code, and tested the fix on the real setup. The test suite passed 269 tests, <span class="new">and across eight full sessions we recorded 90 of 96 touches, with zero emergency stops.</span></p></div>
+
+    <div class="sec"><h2>Next step <span>2:50 - 3:00</span></h2>
+      <div class="cue">S17 The arm parked, then ReachMate, Coders Cafe, and the public project link.</div>
+      <p class="vo">ReachMate is a hackathon prototype. Next, we'll work with therapists to see how it fits into supervised rehabilitation.</p></div>
+
+    <div class="sec"><h2>Title card</h2>
+      <div style="font-size:19pt;font-weight:700;color:#4733a8">ReachMate</div>
+      <div style="font-size:14pt">卒中后伸手训练机器人</div>
+      <div class="legend">Take the Chinese subtitle directly from the ReachMate banner. Put Coders Cafe on the same card.</div></div>
+
+    <div class="card"><h3><span class="new">Applicable conditions card</span> (show once, during the demo)</h3>
+      Seated user · one fixed depth camera · shoulder 85–110 cm from the arm base (best ≈ 90 cm) · nobody else near the arm or behind the user · supervised prototype, not a medical device.</div>
+
+    <div class="card"><h3>Keep the live audio</h3>
+      Let the judges hear the seating prompt, the "Reach, and touch the gripper" cue and one correction. <span class="new">The page plays one sound at a time (no chimes).</span> Leave short gaps in the voiceover. Add "Real hardware · recorded on site · no speed-up" over footage played at its original speed.</div>
+
+    <div class="card"><h3><span class="new">Timing</span></h3>
+      Narration ≈ 400 words ≈ 2:45 at a calm pace, leaving room for live coach audio. If it runs long, cut the "32 repetitions" sentence first.</div>
+  </div>
+  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>2 / 4</span></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <div class="band"><div class="kicker">CODERS CAFE &nbsp;/&nbsp; FILMING</div>
+    <h1>Capture the evidence</h1><div class="sub">Record the wide shot and screen together before collecting close-ups.</div></div>
+  <div class="body">
+    <p style="font-size:9.4pt;margin:2mm 0">A = side-on tripod shot of the participant, arm, and screen. B = hardware close-ups from a clear position. Screen = Mac screen recording of the live interface, terminal, or evidence files.</p>
+    <table>
+      <tr><th>SHOT</th><th>CAMERA</th><th>WHAT TO SHOW</th><th>WHAT TO CAPTURE</th></tr>
+      <tr><td>S1</td><td>A + Screen</td><td><b>One continuous session</b></td><td>Record both views from before you press <span class="new">"Start (sound and full screen)"</span> and confirm New session, through the final report (about seven minutes).</td></tr>
+      <tr><td>S2</td><td>A + Screen</td><td><b>Seat check</b></td><td>Standing detection, "Please sit down in the chair", then "Good position" / seated.</td></tr>
+      <tr><td>S3 / S4</td><td>A + B + Screen</td><td><b>Calibration and baseline</b></td><td>The ArUco tag, the actual calibration status and offset, then three camera-only reaches with the arm stationary.</td></tr>
+      <tr><td>S5 / S6</td><td>A + B + Screen</td><td><b>Target placement and touch</b></td><td>A high and a side target with the gripper facing the participant. The stationary touch, <span class="new">the voice cue, "Touched" and "Keep your wrist in your lap"</span>, to show torque-based contact detection.</td></tr>
+      <tr><td>S7 / S8</td><td>A + Screen</td><td><b>Compensation feedback</b></td><td>Forward trunk lean marked uncounted; raised-shoulder feedback. Keep the voice cue and the screen state together.</td></tr>
+      <tr><td>S9</td><td>A + Screen</td><td><b>Hold, resume, stop</b></td><td>The software hold/resume at original speed. <span class="new">Then press the red "Stop session": the arm brakes; then "New session" restarts.</span></td></tr>
+      <tr><td>S10</td><td>Screen</td><td><b>Live interface</b></td><td>Full screen, voice, New session / Clear history / <span class="new">Stop session</span>, 3D reach map, current-move stepper, movement tiles, board load, and <b>Level up or New personal best (must capture)</b>.</td></tr>
+      <tr><td>S11</td><td>Screen</td><td><b>Session report</b></td><td>Hold on "Same target, start vs end", success and reaction time. Save the REPORT output before another session resets the view.</td></tr>
+      <tr><td>S12 / S13</td><td>Screen</td><td><b>Perception and alignment</b></td><td>The segmentation/body-depth image and the calibrated arm-model overlay. Include closest-body readings where visible.</td></tr>
+      <tr><td>S14</td><td>Screen</td><td><b>Benchmarks</b></td><td>Board measurements and the comparison with typical single-board computers, with the units and test conditions recorded in the benchmark (Pi figures are published, not ours).</td></tr>
+      <tr><td>S15 / S16</td><td>Screen</td><td><b>AI-assisted development</b></td><td>The simulator and the 269-test result. A commit or diff connecting the observed issue, the reviewed fix and the hardware check.</td></tr>
+      <tr><td>S17 / S18</td><td>A + B</td><td><b>Park and hardware</b></td><td>The park with the tag facing the camera. The RDK LEDs, camera stand, arm base, team workstation.</td></tr>
+    </table>
+    <p class="legend" style="margin-top:3mm">Bench notes | Tape the camera stand (it was knocked twice) and keep the space behind the participant clear. <span class="new">Seat the shoulder 85–110 cm from the arm base, best about 90 cm.</span> For any movement shot, keep the motion area clear and have the physical emergency stop within reach of the operator.</p>
+  </div>
+  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>3 / 4</span></div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page">
+  <div class="band"><div class="kicker">CODERS CAFE &nbsp;/&nbsp; EDITING</div>
+    <h1>On-screen details</h1><div class="sub">Use these callouts with the corresponding footage and report.</div></div>
+  <div class="body ref">
+    <h3>Problem</h3>
+    <p>China, 2023 modelled estimates: 4.23 million new strokes and 26.68 million prevalent cases. A 2009 study reported 32 functional upper-limb repetitions per session when that practice occurred. Workforce card: an estimated 3.57 rehabilitation therapists per 100,000 in 2024, against the national 2025 target of 12. <span class="new">A dose-response trial (NCT01146379) found more repetitions alone did not improve function, supporting adaptive difficulty.</span></p>
+    <h3>Calibration and coaching</h3>
+    <p>Show the measured marker offset and the 3 mm arm-shape calibration fit. Show warm-up, baseline, training and re-test. Training targets vary; the same baseline targets return in the re-test. Use the event reading from the live run, such as a personal best of 115% of measured reach. If it appears, include the rest prompt and easier target after a quality drop.</p>
+    <h3>Session report</h3>
+    <p>Highlight same-target success and reaction time, then smoothness, movement corrections, elbow extension and trunk lean. The 115% figure is reach relative to that session's measured baseline.</p>
+    <h3>RDK benchmark</h3>
+    <p>One S100P, local processing. Body pose and person segmentation: about 2.6 ms each on the BPU. Pipeline: 30 fps. Arm control: 50 Hz. CPU use: 27%. BPU use: 6.5%. Six-core planning: 5.6× speed-up in the team benchmark. Put the comparison baseline from the log on the card.</p>
+    <h3>Verification <span class="new">and reliability</span></h3>
+    <p><span class="new">Eight full 12-rep sessions on 6 December: 90 of 96 touches (94%), 0 emergency stops.</span> Best single run: 08:46, 12/12 touches. Show the planned software hold as its own event, and the Stop session button. Test suite: 269 passed. Show the camera knock or background-tracking glitch alongside its genuine fix and retest.</p>
+    <h3>Files to have open (screen recording)</h3>
+    <div class="mono">logs/images/seg_overlay.jpg &nbsp;|&nbsp; calib/captures_20261206/center0_fit.jpg<br>reports/RDK_vs_other_SBCs.md &nbsp;|&nbsp; reports/bench_compute.json<br>python tools/sim_session.py --demo --reps 4 &nbsp;|&nbsp; pytest</div>
+    <h3>Source links for the description</h3>
+    <p style="color:#4733a8">China Stroke Statistics 2023 / GBD 2023 · Lang et al., stroke-rehabilitation practice observations (2009) · Reported 2024 workforce estimate · National Health Commission rehabilitation workforce target · <span class="new">NCT01146379 dose-response trial</span> · DDC 2026 organiser instructions · AIRBOT P7 motion examples and operator guidance</p>
+    <h3>RedNote</h3>
+    <p><b>#DDC2026 #地瓜机器人 <span class="new">#SweetPotatoRobot #DiguaRobot</span></b> (the organiser pages use both the Chinese and English tags; post all of them).</p>
+    <p>Submit the public RedNote post link via the workbench and keep the receipt. Include the public repo and root README with contributions, on-site additions, reproducibility steps and test results. Hardware figures above are team-reported measurements.</p>
+  </div>
+  <div class="foot"><span>REACHMATE &nbsp;/&nbsp; CODERS CAFE</span><span>4 / 4</span></div>
+</div>
+</body></html>

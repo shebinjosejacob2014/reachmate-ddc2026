@@ -110,7 +110,7 @@ single-camera hand localisation, competition strategy – `research_notes/`, `re
 | Patient | seat check (standing detection), camera-measured reach, 3D target search on 6 cores, keep-out zones |
 | Coach | Bayesian reach model, adaptive core (phases, 80 % point, probes, same-target re-test, demo mode, no repeats), compensation gating, quality-drop rest |
 | Measurement | movement quality (SPARC smoothness, corrections, elbow/shoulder angles, trunk lean, shoulder hiking), robust trunk-lean filter |
-| On-board AI | BPU person segmentation + depth body cloud, RDK load monitor, benchmark vs Raspberry Pi |
+| On-board AI | BPU person segmentation + depth body cloud, RDK load monitor, benchmark vs typical single-board computer |
 | Experience | live web screen (3D reach map, current-move stepper, pill controls, full screen, New session / Clear history / Stop), recorded voice clips |
 | Verification | simulator of arm + patient, 269 automated tests, session logs and per-rep 3D recordings |
 
@@ -148,7 +148,7 @@ single-camera hand localisation, competition strategy – `research_notes/`, `re
 | Full pipeline together (camera + pose + seg + cloud) | 30 fps each (camera limit), CPU 27 %, BPU 6.5 %, 52 °C |
 | 3D target search, 60 candidates | 113 s on 1 core → 20 s on 6 cores (5.6×) |
 
-Comparison with published Raspberry Pi 5 figures: `reports/RDK_vs_RaspberryPi.md`.
+Comparison with published a typical single-board computer figures: `reports/RDK_vs_other_SBCs.md`.
 
 ### Calibration and measurement
 - Camera-to-arm calibration: arm-mesh ICP median 3.2 mm, tag error 0.8–3.4 mm across 5 poses; live start check
@@ -252,5 +252,5 @@ repository show each step):
 
 ## 7. Links
 - Demo video (RedNote, #DDC2026 #SweetPotatoRobot): _[link]_
-- Benchmark report: `reports/RDK_vs_RaspberryPi.md` · research: `reports/`, `research_notes/`
+- Benchmark report: `reports/RDK_vs_other_SBCs.md` · research: `reports/`, `research_notes/`
 - Video script and shot plan: `docs/video_script_3min.md`
