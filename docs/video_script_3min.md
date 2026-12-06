@@ -41,32 +41,66 @@ it clears the history so every take starts fresh.
 
 ---
 
-## PART 2 – EDIT SCRIPT (3:00, shot by shot)
+## PART 2 – THE SCRIPT (spoken voice-over, ~440 words ≈ 3:00 at 150 wpm; shot cues in [brackets])
 
-| Time | Shot(s) | On screen (picture) | Voice-over | Text overlay |
-|------|---------|---------------------|------------|--------------|
-| 0:00–0:08 | S18, S1 wide | arm idle, empty chair, hand close-up | "After a stroke, regaining arm movement takes thousands of reaching movements." | **ReachMate** |
-| 0:08–0:18 | S1 wide | patient sits down | "Therapists can't supervise every one, and fixed exercises are soon too easy or too hard." | "Upper-limb rehab · stroke survivors" |
-| 0:18–0:25 | logo/title over S10 | live screen | "ReachMate is a robot coach that adapts to you, rep by rep – all on one RDK S100P." | "Real hardware · recorded on site · no speed-up" |
-| 0:25–0:40 | diagram over S12/S10 | camera → RDK (BPU) → coach → arm | "One depth camera. On the RDK's BPU we run body pose and person segmentation, and fuse them with depth into a 3D body." | "Perception: YOLO11 pose + seg on BPU" |
-| 0:40–0:48 | S3 | tag close-up + "calibration OK" | "Every session starts by checking the camera-to-arm calibration with a tag on the gripper – if the camera was bumped, it refuses." | "Self-check: tag within 1–4 mm" |
-| 0:48–0:58 | S2 | standing → "Please sit down" → seated | "It waits until you're seated at the right distance, and tells you what to do." | "Seat check" |
-| 0:58–1:08 | S4 | 3 reaches, arm still | "Your reach is measured by the camera – the arm doesn't move." | "Reach measured: arm stays still" |
-| 1:08–1:18 | S5 + S10 reach map | arm to high & side targets | "It then searches the 3D space around you – left, right, high, low – for safe targets, planned on all six cores." | "3D targets · 6-core planning" |
-| 1:18–1:28 | S6 | fingertip touch, "Touched" | "You reach and touch the gripper. The touch is felt through the arm's own joint torques – no extra sensor." | "Touch from joint torques" |
-| 1:28–1:40 | S10 events | "Level up", "New personal best 110 → 115%" | "Targets sit at your personal 80% success point. Succeed, and the next one moves further out." | "Adaptive: Bayesian reach model per direction" |
-| 1:40–1:50 | S7 | lean → "Sit back (not counted)" | "Leaning with the trunk doesn't count – a classic stroke compensation." | "Compensation caught live" |
-| 1:50–1:57 | S8 | "Relax your shoulder" | "Hiking the shoulder is flagged too." | – |
-| 1:57–2:07 | S9 | arm stops softly, resumes | "If you move unexpectedly, the arm stops gently and continues when you're ready – no emergency stops in our sessions." | "12/12 touches · 0 e-stops" |
-| 2:07–2:15 | S10 tiles | smoothness, corrections, elbow, shoulder | "Every reach is analysed in 3D: smoothness, corrections, elbow extension, trunk lean." | "Movement quality per reach" |
-| 2:15–2:22 | S11 | Same target, start vs end | "The session ends with a fair re-test on the same targets, so change is measured like for like." | "Fair re-test" |
-| 2:22–2:35 | S10 strip + S14 card | BPU %, CPU cores; card | "All on board: pose and segmentation take about 2.6 ms each on the BPU; the full pipeline runs at 30 fps with 27% CPU and 6.5% BPU, beside 50 Hz arm control. Planning is 5.6× faster on six cores." | card: 2.65 ms · 2.56 ms · 30 fps · 113 s → 20 s |
-| 2:35–2:50 | S15, S16, S13 | sim, tests, commits, fit image | "Built on site with an AI coding assistant: every change went through a simulator, 269 automated tests and the real arm – and when the hardware disagreed, we fixed it, like a camera knock and a tracking glitch." | "Requirement → AI-assisted code → manual check → real arm" |
-| 2:50–3:00 | S17, team, end card | arm parks; team | "ReachMate – rehab that adapts to you. A prototype today; next, trials with therapists. Code and steps on GitHub." | GitHub URL · #DDC2026 #SweetPotatoRobot |
+### 1 · The gravity of the problem (0:00 – 0:40)
 
-**Voice:** keep the coach's own voice audible under the VO during S2–S9 (lower music). **Music:** soft, no lyrics.
+[S18: empty chair beside the still arm, slow push-in. Black title: "4.2 million"]
+> Every year, about **4.2 million people in China have a stroke**. Nearly **29 million** are living with its after-effects today.
+> [close-up: a hand trying to reach a cup]
+> Three out of four survivors are left with some impairment – and for many, it is the arm: reaching for a glass, a door handle, a hand to hold.
+> [title cards, one per line]
+> The arm can relearn – but only through thousands of guided, challenging repetitions. A typical therapy session manages about **thirty**.
+> And there are only around **3.6 rehabilitation therapists for every 100,000 people** – far below the national target of 12.
+> So most of the practice that recovery needs simply never happens.
 
----
+Sources (keep in the video description): GBD 2023 via China stroke statistics; China Stroke Report (via 环球网); China Daily 2025-03-06 (3.57/100k, 2024); Lang et al., Arch Phys Med Rehabil 2009 (≈32 reps/session, US data).
+
+### 2 · Our solution: ReachMate (0:40 – 1:00)
+
+[S1 wide: patient sits down, the arm wakes up; title "ReachMate"]
+> We built **ReachMate**: a robot arm and a depth camera that turn reaching practice into a coach – one that measures you, challenges you, and adapts to you, rep by rep.
+> Research shows it isn't just the number of repetitions that matters, but keeping each one at the right difficulty. That is exactly what ReachMate automates – so one therapist can supervise several patients, and practice can continue between visits.
+
+### 3 · How it works, step by step (1:00 – 2:10)
+
+[S3: gripper tag close-up + "calibration OK"]
+> Every session starts with a self-check: a marker on the gripper confirms the camera and the arm still agree to within a few millimetres. If anything was bumped, it refuses to start.
+[S2: patient standing → "Please sit down in the chair" → seated]
+> The coach waits until you are seated at the right distance – and tells you what to do.
+[S4: three reaches, arm still]
+> Then it measures your comfortable reach with the camera alone. The arm doesn't move.
+[S5: arm to a side target and a high target, gripper facing the patient; S10 3D reach map]
+> From that, it searches the space around you – left, right, high and low – for targets that are safe and that the gripper can present facing you, and moves there smoothly.
+[S6: fingertip touch close-up, chime, "Touched"]
+> You reach out and touch the gripper. The touch is felt through the arm's own joint torques – no extra sensor.
+[S10: "Level up", "New personal best 110% → 115%"]
+> Each target sits at your personal eighty-percent success point. Succeed, and the next one moves further out; struggle, and it comes back.
+[S7: lean → "Sit back – not counted"; S8: "Relax your shoulder"]
+> Stroke survivors often cheat with the trunk or hike the shoulder. ReachMate sees it in 3D, tells you instantly, and doesn't count that touch.
+[S9: hand lifted mid-move → soft stop → resume]
+> If you move unexpectedly, the arm stops gently and continues when you're ready.
+[S10 movement tiles; S11 report]
+> Every reach is analysed – smoothness, corrections, elbow extension, trunk lean – and each session ends by repeating the starting targets, so change is measured like for like.
+
+### 4 · Powered by the RDK S100P (2:10 – 2:30)
+
+[S10 on-board strip, S12 segmentation overlay, S14 numbers card]
+> Everything runs on one RDK S100P – no cloud. Its BPU runs body pose and person segmentation in about **2.6 milliseconds each**; fused with depth, they give a live 3D model of the patient. The whole pipeline runs at the camera's 30 frames per second using just **27% of the CPU and 6.5% of the BPU**, alongside 50-hertz arm control – and planning on all six cores is **5.6 times faster**.
+
+### 5 · Built and verified on site (2:30 – 2:48)
+
+[S15 simulator + "269 passed"; S16 commit list; S13 calibration image]
+> We built ReachMate on site with an AI coding assistant. Every change went through a full simulator, 269 automated tests and the real arm – and when the hardware disagreed, we found out why and fixed it: a camera knock, a tracking glitch from someone standing behind the patient. In our final session: **twelve touches out of twelve, zero emergency stops**.
+
+### 6 · Close (2:48 – 3:00)
+
+[S17 arm folds to rest; team; end card with GitHub URL + hashtags]
+> ReachMate is a prototype today. Next: trials with therapists, and a coach in every rehab ward and every home that needs one.
+> **ReachMate – rehab that adapts to you.**
+
+On-screen once (any section): "Real hardware · recorded on site · no speed-up".
+Coach voice: keep it audible under the VO in section 3 (duck the VO music, not the coach).
 
 ## PART 3 – Feature checklist (each must appear at least once)
 - [ ] Calibration self-check with the tag (S3) · arm-shape calibration image (S13)
