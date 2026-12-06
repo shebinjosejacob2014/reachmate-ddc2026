@@ -69,3 +69,43 @@ def test_rest_despite_keypoint_jitter():
     h = hist_of(frames)
     ok, why = hands_at_rest(h, now=h[-1][0])
     assert ok, why
+
+
+def _trunk_hist(shifts, width=0.34):
+    import numpy as np
+    out = []
+    for i, s in enumerate(shifts):
+        l = np.array([0.0, 0.9 - s, 0.3]); r = l + np.array([width, 0.0, 0.0])
+        out.append((float(i) / 30, {"l_sho": l, "r_sho": r}))
+    return out
+
+
+def test_trunk_shift_ignores_single_frame_glitch():
+    import numpy as np
+    from hand_rest import trunk_shift
+    shifts = [0.02] * 20 + [0.58] + [0.03] * 20             # one bad frame (as in the 2026-12-06 final run)
+    h = _trunk_hist(shifts)
+    ref = np.array([0.17, 0.9, 0.3])
+    assert trunk_shift(h, ref, 0.0) < 0.05
+
+
+def test_trunk_shift_detects_sustained_lean():
+    import numpy as np
+    from hand_rest import trunk_shift
+    shifts = [0.0] * 10 + [0.08] * 15 + [0.0] * 10
+    assert abs(trunk_shift(_trunk_hist(shifts), np.array([0.17, 0.9, 0.3]), 0.0) - 0.08) < 0.01
+
+
+def test_trunk_shift_drops_implausible_shoulder_width():
+    import numpy as np
+    from hand_rest import trunk_shift
+    h = _trunk_hist([0.02] * 20) + [(1.0 + i / 30, {"l_sho": np.array([0.0, 0.3, 0.3]), "r_sho": np.array([0.05, 0.3, 0.3])}) for i in range(5)]
+    assert trunk_shift(h, np.array([0.17, 0.9, 0.3]), 0.0) < 0.05
+
+
+def test_trunk_shift_other_person_is_not_measurable():
+    import math
+    import numpy as np
+    from hand_rest import trunk_shift
+    h = _trunk_hist([0.45] * 20)                  # all frames 45 cm away: someone else, not a lean
+    assert math.isnan(trunk_shift(h, np.array([0.17, 0.9, 0.3]), 0.0))

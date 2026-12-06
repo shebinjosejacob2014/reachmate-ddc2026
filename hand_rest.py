@@ -87,16 +87,29 @@ def trunk_point(p: Dict[str, np.ndarray]) -> Optional[np.ndarray]:
     return None
 
 
+TRUNK_HOLD_FRAMES = 3          # a lean must last this many frames (running median) - single bad frames are ignored
+TRUNK_MAX_M = 0.35             # no seated trunk moves further: beyond this is a tracking error
+SHO_WIDTH_TOL = 0.25           # frames whose shoulder width differs > 25 % from the median are mis-tracked
+
+
 def trunk_shift(hist: Sequence[Sample], ref: np.ndarray, since: float) -> float:
-    """Largest horizontal displacement (m) of the shoulder midpoint from ref since `since`."""
-    best = 0.0
-    for t, p in hist:
-        if t < since:
-            continue
-        c = trunk_point(p)
-        if c is not None:
-            best = max(best, float(np.linalg.norm((c - ref)[:2])))
-    return best
+    """Largest sustained horizontal displacement (m) of the shoulder midpoint from ref since `since`.
+    Robust to keypoint glitches (2026-12-06: one bad frame read as a 58 cm lean)."""
+    frames = [p for t, p in sorted(hist, key=lambda s: s[0]) if t >= since and "l_sho" in p and "r_sho" in p]
+    if not frames:
+        return float("nan")                  # not measurable (shoulders not seen) - never counted as a lean
+    widths = np.array([np.linalg.norm(p["l_sho"] - p["r_sho"]) for p in frames])
+    w0 = float(np.median(widths))
+    d = np.array([float(np.linalg.norm((trunk_point(p) - ref)[:2])) for p, w in zip(frames, widths)
+                  if w0 > 0 and abs(w - w0) <= SHO_WIDTH_TOL * w0])
+    d = d[d <= TRUNK_MAX_M]                  # further = another person / tracking error
+    if len(d) == 0:
+        return float("nan")
+    if len(d) < TRUNK_HOLD_FRAMES:
+        return float(np.median(d))
+    k = TRUNK_HOLD_FRAMES
+    run = np.array([np.median(d[i:i + k]) for i in range(len(d) - k + 1)])
+    return float(run.max())
 
 
 def as_list(hist) -> List[Sample]:

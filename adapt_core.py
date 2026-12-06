@@ -207,7 +207,8 @@ class AdaptCore:
                           "best_pct": round(100 * self.best[d]), "reps": sum(1 for h in tr if h["direction"] == d)}
         return {"reps": len(self.history), "clean_success_pct": round(100 * sum(h["clean"] for h in tr) / max(1, len(tr))),
                 "mean_reaction_s": round(sum(rts) / len(rts), 2) if rts else None,
-                "mean_trunk_cm": round(100 * sum(h["trunk_m"] for h in tr if h["trunk_m"] == h["trunk_m"]) / max(1, len(tr)), 1),
+                "mean_trunk_cm": round(100 * sum(h["trunk_m"] for h in tr if h["trunk_m"] == h["trunk_m"])
+                                       / max(1, sum(1 for h in tr if h["trunk_m"] == h["trunk_m"])), 1),
                 "final_trunk_gate_cm": round(100 * self.gate), "directions": per_dir, "events": self.events,
                 "retest_pairs": self._pairs()}
 
