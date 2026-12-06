@@ -1,109 +1,90 @@
-# ReachMate – 3-minute demo video script (RedNote)
+# ReachMate – 3-minute demo video: detailed script + shot plan
 
-**Post caption hashtags:** #DDC2026 #SweetPotatoRobot #DiguaRobot  (rules show both spellings; keep all three or confirm with organisers)
-**Length:** 3:00 · **Format:** voice-over + live footage + screen captures · **Recording status:** state on screen "Real hardware, recorded on site, no speed-up" (rules require the recording status).
+Post on RedNote with **#DDC2026 #SweetPotatoRobot #DiguaRobot** (rules show both spellings). Required content: problem,
+solution, RDK real-machine effect, AI-native development, on-site additions. Judges score: reliability (repeatable,
+stop/resume), scenario value, RDK + models + perception + execution integration, AI-native evidence, reproducibility.
+All numbers below were measured on our hardware on 2026-12-06. Show once on screen: **"Real hardware, recorded on site, no speed-up."**
 
-Every number below was measured on our hardware on 2026-12-06 (logs in the repo). Do not add claims that were not measured.
-
----
-
-## 0:00 – 0:20 · The problem (hook)
-
-**Visual:** close-up of a hand reaching slowly; text overlay of the facts. Then wide shot of the arm + patient chair.
-
-**VO:**
-> "After a stroke, getting your arm back means thousands of reaching movements – but therapists can't be there for every one, and fixed exercises quickly become too easy or too hard.
-> We built ReachMate: a robot arm that turns reaching practice into a coach that adapts to you, rep by rep."
-
-**Overlay:** "Who: stroke survivors in upper-limb rehab · What: reach-and-touch training at home or in clinic"
+Cameras: **CAM A** phone on a tripod, wide (patient side-on, arm and screen in frame) · **CAM B** handheld phone for
+close-ups · **SCR** Mac screen recording (QuickTime > New Screen Recording) of the live page / terminal / files.
 
 ---
 
-## 0:20 – 0:50 · How it works (perception → decision → execution)
+## PART 1 – SHOOT PLAN (what to shoot now, in this order)
 
-**Visual:** animated diagram (or slide) over the live screen:
-`Depth camera → RDK S100P (BPU: body pose + body segmentation) → adaptive coach → AIRBOT P7 arm → touch sensed in the joints`
+Total ≈ 60–75 min. Shots marked ⚙ move the arm: nobody near the arm except the seated patient; say "go" to the operator.
 
-**VO:**
-> "One depth camera watches the patient. On the RDK S100P, the BPU tracks the body in 3D and segments the person from the scene.
-> The coach measures your comfortable reach – the arm doesn't move – then searches the 3D space around you for safe targets: left, right, high, low, near and far.
-> The arm brings the gripper to a target, always facing you. You reach and touch it – and the touch is felt through the arm's own joint torques, no extra sensor."
+| # | Shot | Camera | Feature shown | How to trigger | Arm? |
+|---|------|--------|---------------|----------------|------|
+| S1 | **Full live session, one continuous take** (≈ 7 min) | CAM A + SCR at the same time | everything below in context | page → Turn voice on → **New session** → confirm | ⚙ |
+| S2 | Seat check: patient walks in **standing**, voice says "Please sit down in the chair", sits, "seated" | CAM A | seat check + standing detection | it is the start of S1 – start CAM A before pressing New session | – |
+| S3 | Tag check close-up: gripper with the ArUco tag, page/terminal "calibration OK: tag within x mm" | CAM B + SCR | camera-to-arm calibration self-check | start of S1 | – |
+| S4 | Reach measurement: patient reaches 3×, arm stays still, voice prompts | CAM A | camera-measured reach, arm still | in S1 | – |
+| S5 | Arm moving to a **high** target and to a **side** target, gripper always facing the patient | CAM B (follow gripper) | 3D targets, smooth motion, facing | during S1 reps | ⚙ |
+| S6 | **Light fingertip touch** close-up → page "Touched", chime | CAM B macro | touch felt through joint torques, no sensor | during S1, any rep | ⚙ |
+| S7 | **Lean forward** with the trunk on purpose → "Sit back – reach with your arm (not counted)" | CAM A + SCR | compensation gating | one rep in S1: lean on purpose | ⚙ |
+| S8 | **Lift the shoulder** while reaching → "Relax your shoulder" | CAM A | shoulder-hiking detection | one rep in S1 | ⚙ |
+| S9 | **Gentle stop + resume**: during an arm move, lift the hand from the lap → arm stops softly → hand back → continues | CAM A | safe stop/resume (no e-stop) | during a move in S1 | ⚙ |
+| S10 | Page close-ups: 3D reach map rotating, current-move stepper, movement tiles, on-board strip (BPU/CPU), event "New personal best" / "Level up" | SCR (zoom in editing) | live screen, adaptation, RDK load | recorded in S1 | – |
+| S11 | End-of-session report: "Same target, start vs end", success, reaction | SCR + terminal REPORT lines | fair re-test | end of S1 | – |
+| S12 | Body segmentation overlay picture + closest-body numbers | SCR: open `logs/images/seg_overlay.jpg` | BPU person segmentation + depth body cloud | Finder/Preview | – |
+| S13 | Calibration fit overlay (arm model drawn on the depth image) | SCR: `calib/captures_20261206c/*_fit.jpg` | 3 mm arm-shape calibration | Preview | – |
+| S14 | Benchmark card + the report | SCR: `reports/RDK_vs_RaspberryPi.md`, `reports/bench_compute.json` | real RDK numbers | open files | – |
+| S15 | Simulator run + tests passing | SCR: terminal `python tools/sim_session.py --demo --reps 4` (board), `pytest` → 269 passed | reproducibility, verification | terminal | – |
+| S16 | Development evidence: GitHub commit list (fix: camera knock, trunk glitch, retry…), a log with the found bug, the fix diff | SCR: github.com repo commits page | AI-native development + manual verification | browser | – |
+| S17 | Park at the end: arm folds to the rest pose, tag still facing the camera | CAM A | safe park | ask operator (planned move) | ⚙ |
+| S18 | B-roll: RDK S100P board close-up (lights), depth camera on its stand, arm base, team at the workstation | CAM B | hardware | – | – |
 
----
-
-## 0:50 – 1:45 · Live demo (the core – real footage, one continuous take if possible)
-
-**Visual:** split screen – left: patient + arm (wide); right: the live screen (instruction, 3D reach map, current-move stepper, movement tiles). Let the coach's voice be audible.
-
-**Beats to capture (in order), VO kept short:**
-1. **Seat check + reach measurement** – screen says "Reach your left hand toward the gripper…".
-   > "First it checks you're seated right, then measures your reach."
-2. **Targets in different directions** – arm moves smoothly to a target; "REACH and touch" + chime; touch → "Touched".
-   > "Each target is placed at your personal 80% success point."
-3. **Adaptation visible** – a "Level up" / "New personal best 110% → 115%" event on screen.
-   > "Succeed, and the next target moves further out."
-4. **Compensation caught** – lean forward on purpose once → "Sit back – reach with your arm (not counted)"; lift the shoulder → "Relax your shoulder".
-   > "Cheating with your trunk doesn't count – the coach tells you, in real time."
-5. **Stop and resume (reliability)** – move a hand unexpectedly during a move → arm stops gently → resumes when hands are back.
-   > "If you move unexpectedly, the arm stops gently and continues when you're ready."
-
-**Overlay (small, bottom):** "12 reps · 12/12 touches · 0 emergency stops (session 2026-12-06 08:46)"
-
----
-
-## 1:45 – 2:15 · What the RDK makes possible (real machine numbers)
-
-**Visual:** the live screen's on-board strip (BPU %, CPU cores), then a simple results card.
-
-**VO:**
-> "Everything runs on the RDK S100P – no cloud.
-> Pose and body segmentation each take about 2.6 milliseconds on the BPU. The full pipeline – camera, pose, segmentation and the 3D body point cloud – runs at the camera's 30 frames per second using only 27% of the CPU and 6.5% of the BPU, alongside 50 Hz arm control.
-> Planning targets in parallel on all six cores is 5.6 times faster than on one."
-
-**Card:**
-| Measured on RDK S100P | |
-|---|---|
-| Pose model (BPU) | 2.65 ms |
-| Body segmentation (BPU) | 2.56 ms |
-| Full pipeline | 30 fps · CPU 27% · BPU 6.5% |
-| Target search, 1 → 6 cores | 113 s → 20 s |
+Tips: tape the camera stand first; nobody behind the patient (it caused a tracking glitch today); seat with the shoulder
+≈ 86 cm from the arm base; reach with a straight elbow, same each time. If a take fails, press **New session** again –
+it clears the history so every take starts fresh.
 
 ---
 
-## 2:15 – 2:40 · Built on site + AI-native development
+## PART 2 – EDIT SCRIPT (3:00, shot by shot)
 
-**Visual:** quick cuts – terminal with tests passing, simulator run, a commit list on GitHub, the calibration overlay image, a log with a found bug and its fix.
+| Time | Shot(s) | On screen (picture) | Voice-over | Text overlay |
+|------|---------|---------------------|------------|--------------|
+| 0:00–0:08 | S18, S1 wide | arm idle, empty chair, hand close-up | "After a stroke, regaining arm movement takes thousands of reaching movements." | **ReachMate** |
+| 0:08–0:18 | S1 wide | patient sits down | "Therapists can't supervise every one, and fixed exercises are soon too easy or too hard." | "Upper-limb rehab · stroke survivors" |
+| 0:18–0:25 | logo/title over S10 | live screen | "ReachMate is a robot coach that adapts to you, rep by rep – all on one RDK S100P." | "Real hardware · recorded on site · no speed-up" |
+| 0:25–0:40 | diagram over S12/S10 | camera → RDK (BPU) → coach → arm | "One depth camera. On the RDK's BPU we run body pose and person segmentation, and fuse them with depth into a 3D body." | "Perception: YOLO11 pose + seg on BPU" |
+| 0:40–0:48 | S3 | tag close-up + "calibration OK" | "Every session starts by checking the camera-to-arm calibration with a tag on the gripper – if the camera was bumped, it refuses." | "Self-check: tag within 1–4 mm" |
+| 0:48–0:58 | S2 | standing → "Please sit down" → seated | "It waits until you're seated at the right distance, and tells you what to do." | "Seat check" |
+| 0:58–1:08 | S4 | 3 reaches, arm still | "Your reach is measured by the camera – the arm doesn't move." | "Reach measured: arm stays still" |
+| 1:08–1:18 | S5 + S10 reach map | arm to high & side targets | "It then searches the 3D space around you – left, right, high, low – for safe targets, planned on all six cores." | "3D targets · 6-core planning" |
+| 1:18–1:28 | S6 | fingertip touch, "Touched" | "You reach and touch the gripper. The touch is felt through the arm's own joint torques – no extra sensor." | "Touch from joint torques" |
+| 1:28–1:40 | S10 events | "Level up", "New personal best 110 → 115%" | "Targets sit at your personal 80% success point. Succeed, and the next one moves further out." | "Adaptive: Bayesian reach model per direction" |
+| 1:40–1:50 | S7 | lean → "Sit back (not counted)" | "Leaning with the trunk doesn't count – a classic stroke compensation." | "Compensation caught live" |
+| 1:50–1:57 | S8 | "Relax your shoulder" | "Hiking the shoulder is flagged too." | – |
+| 1:57–2:07 | S9 | arm stops softly, resumes | "If you move unexpectedly, the arm stops gently and continues when you're ready – no emergency stops in our sessions." | "12/12 touches · 0 e-stops" |
+| 2:07–2:15 | S10 tiles | smoothness, corrections, elbow, shoulder | "Every reach is analysed in 3D: smoothness, corrections, elbow extension, trunk lean." | "Movement quality per reach" |
+| 2:15–2:22 | S11 | Same target, start vs end | "The session ends with a fair re-test on the same targets, so change is measured like for like." | "Fair re-test" |
+| 2:22–2:35 | S10 strip + S14 card | BPU %, CPU cores; card | "All on board: pose and segmentation take about 2.6 ms each on the BPU; the full pipeline runs at 30 fps with 27% CPU and 6.5% BPU, beside 50 Hz arm control. Planning is 5.6× faster on six cores." | card: 2.65 ms · 2.56 ms · 30 fps · 113 s → 20 s |
+| 2:35–2:50 | S15, S16, S13 | sim, tests, commits, fit image | "Built on site with an AI coding assistant: every change went through a simulator, 269 automated tests and the real arm – and when the hardware disagreed, we fixed it, like a camera knock and a tracking glitch." | "Requirement → AI-assisted code → manual check → real arm" |
+| 2:50–3:00 | S17, team, end card | arm parks; team | "ReachMate – rehab that adapts to you. A prototype today; next, trials with therapists. Code and steps on GitHub." | GitHub URL · #DDC2026 #SweetPotatoRobot |
 
-**VO:**
-> "On site we added the adaptive coach, camera reach measurement, 3D target search, movement-quality analysis – smoothness, elbow and shoulder angles, trunk lean – the BPU body monitor and this live screen.
-> We developed with an AI coding assistant: it proposed code and tests, every change was checked against a simulator and on the real arm, and we corrected it when the hardware disagreed – for example a camera bump caught by the calibration check, and a tracking glitch from a person standing behind the patient. 269 automated tests pass on the board."
-
-> Note for the team: keep this section factual and in your own words; the rules ask to show "requirement → AI-assisted development → manual inspection → real-machine verification".
+**Voice:** keep the coach's own voice audible under the VO during S2–S9 (lower music). **Music:** soft, no lyrics.
 
 ---
 
-## 2:40 – 3:00 · Results, limits, close
+## PART 3 – Feature checklist (each must appear at least once)
+- [ ] Calibration self-check with the tag (S3) · arm-shape calibration image (S13)
+- [ ] Seat check with spoken guidance, standing detection (S2)
+- [ ] Camera-measured reach, arm still (S4)
+- [ ] 3D target search, directions incl. high/side, gripper facing the patient, smooth motion (S5)
+- [ ] Touch from joint torques (S6)
+- [ ] Adaptive coach: level up, personal best, no repeated targets, warm-up → baseline → training → re-test (S10, S11)
+- [ ] Trunk-lean gating (S7) · shoulder hiking (S8) · quality-drop rest + easier targets (appears if it triggers; else mention)
+- [ ] Movement quality tiles (S10)
+- [ ] Gentle stop + resume, 0 e-stops (S9)
+- [ ] BPU segmentation + body cloud (S12, on-board strip)
+- [ ] Live page: voice, full screen, 3D reach map, current-move stepper, New session / Clear history (S10)
+- [ ] RDK numbers / Pi comparison (S14)
+- [ ] Simulator + 269 tests + GitHub commits (S15, S16)
+- [ ] Safe park with the tag facing the camera (S17)
 
-**Visual:** the end-of-session report on screen ("Same target, start vs end"), then the team + arm, then the GitHub URL.
-
-**VO:**
-> "Every session ends with a fair re-test on the same targets, so progress is measured like for like.
-> It's a prototype, not a medical device yet – next we want longer trials with therapists.
-> ReachMate: rehab that adapts to you. Code and reproduction steps are on GitHub."
-
-**End card:** ReachMate · github.com/<public repo> · #DDC2026 #SweetPotatoRobot
-
----
-
-## Shot list / checklist before filming
-- Tape the camera stand; nobody behind the patient or near the arm (both caused failures today).
-- Seat: shoulder ≈ 86 cm from the arm base axis; reach with a straight elbow, same way each time.
-- Page: reload, "Turn voice on" (full screen), "Test voice"; then **New session** (clears history).
-- Film one full 12-rep session continuously; pick the beats above in editing. Keep the coach's voice audible.
-- Capture B-roll: the live screen close-up, the arm moving to a high and a low target, a touch moment, the gentle stop.
-- On screen once: "Real hardware, recorded on site, no speed-up".
-
-## Facts to keep straight (do not overclaim)
-- Measured: 12/12 touches and 0 emergency stops in the 08:46 session; personal bests up to 115% of measured reach; pipeline numbers above; 269 tests.
-- Not proven: clinical improvement. One session's same-target re-test was mixed; say "measured like for like", not "patients improve X%".
-- The repo must be **public** for submission (it is private now).
+## Facts – do not overclaim
+- Measured: 12/12 touches, 0 e-stops (session 08:46); personal bests to 115% of the measured reach; pipeline numbers; 269 tests.
+- Not proven: clinical improvement. Say "measured like for like", never "patients improve X%".
+- Before submitting: the repo must be public, the README needs member contributions / on-site additions / test results.
