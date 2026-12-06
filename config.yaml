@@ -1,0 +1,142 @@
+# Rehab Reach Coach - all constants and thresholds live here.
+network:
+  x5_ip: 192.168.1.8
+  pi_ip: 192.168.1.9
+  pi_user: er
+  pi_port: 9000
+
+arm:
+  model: myCobot 280 Pi
+  pymycobot_version: "4.0.0"     # must match the Pi
+  speed_cap: 70                   # person may be present (operator decision 2026-11-25; spec said 30). safety.py ceiling 70
+  bench_speed_cap: 70             # bench mode only (no person, vision off); safety.py ceiling 100
+  home_angles: [0, 0, 0, 0, 0, 0]  # approved 2026-11-25: arm straight up
+  # myCobot 280 firmware joint ranges (deg); safety.py shrinks them by joint_margin_deg
+  joint_limits_deg:
+    - [-168, 168]
+    - [-135, 135]
+    - [-150, 150]
+    - [-145, 145]
+    - [-165, 165]
+    - [-180, 180]
+  joint_margin_deg: 10
+  socket_timeout_s: 2.0
+  move_timeout_s: 20.0            # give up waiting for a move after this long, then stop()
+
+p7:                               # AIRBOT P7 (event arm), Ethernet gRPC; read with SafetyConfig.from_config(cfg, "p7")
+  host: 192.168.25.201            # S100P eth1 carries 192.168.25.100/24
+  port: 50071
+  speed_cap: 30                   # not used for P7 motion yet (P7 uses velocity_scaling_factor 0.01-1.0)
+  # vendor spec, deg (docs: user-manual/specifications.html). Asymmetric: J2, J4, J6, J7
+  joint_limits_deg:
+    - [-170, 170]
+    - [-148, 48]
+    - [-170, 170]
+    - [-145, 5]
+    - [-170, 170]
+    - [-45, 45]
+    - [-90, 70]
+  joint_margin_deg: 5             # 10 would leave J4 at [-135, -5] and J6 at +-35; SDK clamps 4 mrad on top
+  # Ranges confirmed clear on the real setup by supervised sweeps. Swept one joint at a time
+  # around J1 90 / J2 -65 / J3 0 / J4 -30; other poses can reach lower or wider. Not yet enforced by tools.
+  # J1 2026-12-05: full sweep -165..+165 at 2% and 10%, flange 373 mm out at 148 mm height, no contact.
+  # J2 2026-12-05: set to -65..0 by operator. Sweep (J4 -33 deg) reached -79.3 before the flange-height
+  #    stop (83 mm) and +43 (arm over and behind the base); -65..0 keeps the flange 160..510 mm high.
+  # J3 2026-12-05: set to -45..45 by operator after chunked sweep (J2 -65, J4 -33): flange swings
+  #    +-25 cm sideways and rises 176 -> 204 mm at both ends.
+  # J4 2026-12-05: set to -140..-30 by operator after chunked sweep (J2 -65, J3 0): unfolding lifts the
+  #    flange to 765 mm at -139.8 (SDK V3 table clamps J4 at -140); folding past -20 drops it to 110 mm.
+  # J7 2026-12-05: -85..65 (vendor -90..70 minus margin, smooth 10%). The reported end pose moved
+  #    ~100 mm in z during this pure roll -> get_end_pose() is a TOOL point offset from the flange.
+  # J6 2026-12-05: -40..40 (vendor +-45 minus margin, smooth 10%): flange moved 77 mm sideways, 174..190 mm high.
+  # J5 2026-12-05: full -165..165 (smooth 10%): flange stays 152..202 mm high, within +-33 mm sideways.
+  # Clear space around the arm (operator, 2026-12-05): 60 cm left, right and front, nothing behind the base,
+  # 80 cm high. Walls minus 5 cm margin; behind = base back face (50 mm) + 2 cm. Base frame, metres:
+  # x = left/right, y = front (direction the arm points at J1 90), z = up. Used by p7_random_motion --wide.
+  clear_box_m:                    # 2026-12-05 operator: nothing around the arm within its reach
+    x: [-0.75, 0.75]
+    y: [-0.75, 0.75]
+    top: 1.0
+  # Reach targets presented to the patient, who sits in front (+y, the J1 90 direction). Gripper points
+  # at the patient. Found on the kinematic model inside clear_box_m; every move to them is re-checked.
+  reach_targets:   # wrist FLIPPED (J5 +180, J6 negated; 2026-12-06): same gripper pose, barcode faces away from the camera
+    center: [90, -47, 0, -57, 90, -40, 0]     # gripper point (0, 459, 384) mm
+    left:   [117, -48, 0, -58, 90, -40, 0]    # (-210, 413, 385); same wrist as center: J1 only
+    right:  [63, -48, 0, -58, 90, -40, 0]     # (210, 413, 385)
+    # high: no pose found whose move to/from center stays inside the 550 mm front wall; left out for now
+    low:    [90, -47, 0, -36, 90, -25, 0]     # (0, 448, 250)
+  named_poses:                                  # stored poses, NOT reach targets (the reach loop never uses these)
+    # night_home: folded rest pose, guided by hand in gravity comp 2026-12-06 00:36; flange (5, 130, 178) mm.
+    # J2 22.6 and J4 4.6 are inside the vendor limits but past the 5 deg margin: a planned move to it is
+    # rejected (also: self-clearance model reads -7 mm folded); reach it by hand in gravity compensation.
+    night_home: [89.31, 22.59, -0.95, 4.57, -0.95, 1.44, -89.34]
+    # night_park: plannable twin of night_home (J4 5 deg less folded, J7 -60): passes every model check
+    # (self clearance 41 mm), so the arm can drive there itself. Gripper ~22 cm out, 25 cm up.
+    night_park: [89.31, 22.59, -0.95, -0.43, -0.95, 1.44, -60.0]
+    # init_home: retracted start for the hand initialiser (gripper ~25 cm out, 45 cm up, upright): with the
+    # patient seated close, the center pose was only 84 mm from the outstretched forearm; this one is 163 mm.
+    init_home: [90.0, 21.5, 0.0, -2.4, 90.0, -2.5, 0.0]
+  safe_range_deg:
+    - [-165, 165]
+    - [-65, 0]
+    - [-45, 45]
+    - [-140, -30]
+    - [-165, 165]
+    - [-40, 40]
+    - [-85, 65]
+
+safety:
+  wrist_target_min_dist_m: 0.15
+  max_frame_age_s: 0.5
+  workspace_box: null             # set in Phase 4 (arm base frame, mm)
+  min_height_mm: null             # set in Phase 4
+  rest_zone: null                 # set in Phase 4
+
+camera:
+  type: usb_mono                  # usb_mono now (2026-11-25); stereo later
+  model: "Jieli 1224:2a25 GENERAL Webcam (fixed focus, no v4l2 controls)"
+  device: /dev/v4l/by-id/usb-Jieli_Technology_USB_PHY_2.0-video-index0   # stable across replug (videoN changes)
+  width: 1280
+  height: 720
+  fps: 30
+  calib_file: calib/mono.yaml
+
+pose:
+  model_path: /opt/hobot/model/s100/basic/yolo11n_pose_nashe_640x640_nv12.hbm   # S100P (X5: yolo11n_pose_bayese_640x640_nv12.bin)
+  kpt_conf_min: 0.5
+  score_thres: 0.4
+  nms_thres: 0.7
+
+coach:
+  touch_dist_m: 0.08              # (stereo plan, unused by coach_touch)
+  touch_hold_s: 0.2
+  reach_timeout_s: 8
+  trunk_lean_m: 0.06              # (stereo plan, unused by coach_touch)
+  language: en                    # en | zh
+  # coach_touch.py (touch sensor + mono camera)
+  reps: 10
+  nearest_file: calib/nearest.yaml   # from tools/visual_approach.py
+  trunk_lean_frac: 0.15           # shoulder-mid shift toward target > 15% shoulder width = compensated
+  rest_gap_sw: 0.5                # hands at rest: wrist >= 0.5 shoulder widths from target in image (0.6 was 3 px too strict at rest)
+  elbow_gap_sw: 0.15              # ...and elbow >= 0.15 sw (nearest target sits beside the resting elbow)
+  level_step_up: 0.2              # hit -> target 20% further toward READY
+  level_step_down: 0.2
+  directions: {mid: 0, high: 10, low: -12}   # J3 offset (deg); at the bent nearest pose +J3 raises the flange (trial: -12 gave z 160 < mid 180)
+
+voice:
+  enabled: true
+
+touch:
+  pin: 19                         # Atom G19 <- touch module SIG (module powered from Atom 3V3)
+  active_level: 1                 # idle 0, touched 1
+  debounce_s: 0.05
+
+approach:                         # camera-guided approach (tools/visual_approach.py)
+  min_z_mm: 120                   # flange never below this (arm base frame)
+  gap_forearms: 1.0               # stop one forearm length (elbow-wrist px) from the wrist
+  goal_tol_px: 25
+  hand_move_px: 60                # wrist moving more than this between steps -> stop (pose jitter ~15-27 px)
+  ready_angles: [0, -30, 60, -30, 0, 0]   # bent start pose (J4 = -(J2+J3) keeps LED facing camera)
+
+teach:
+  cancel_hold_s: 10               # hold the touch sensor this long to cancel hand-teaching
