@@ -473,7 +473,11 @@ class LiveLog:
         self.b.error(self._m(a))
 
 
-HIKE_CM = 4.0                 # shoulder hiking feedback (real data: 0.5-1.5 cm normal reaches, up to 3.6 noisy)
+LEAN_POLL_S = 0.2              # live lean check rate during a reach
+LEAN_WINDOW_S = 0.5            # current lean = sustained shift over the last 0.5 s
+LEAN_CLEAR_FRAC = 0.8          # banner clears below 80 % of the gate (no flicker)
+HIKE_CM = 10.0                # shoulder hiking feedback only for big lifts (normal reaches 0.5-1.5 cm, noise up to ~4)
+HIKE_WARN_M = 0.10             # live shoulder-hiking warning during a reach
 FATIGUE_GAP_REPS = 4          # at most one fatigue rest every 4 reps
 REST_BREAK_S = 10
 MQ_LIVE_KEYS = ("shoulder_hike_cm", "sparc", "n_peaks", "peak_speed_m_s", "movement_time_s", "elbow_ext_max_deg",
@@ -520,6 +524,67 @@ def cloud_palm_quality(bm, a, t_cue, react):
     except Exception as e:  # noqa: BLE001
         log.warning("cloud palm quality failed: %s", e)
         return None
+
+
+class LeanWatch:
+    """Live trunk-lean warning during a reach: spoken at once + red banner on the page while the patient leans past
+    the gate; cleared when they sit back. (The rep's 'not counted' decision is still made after the touch.)"""
+
+    def __init__(self, w, trunk0, live, gate_m: float, side: str = "l"):
+        self.w, self.trunk0, self.live, self.gate = w, trunk0, live, gate_m
+        self.side, self.other = side, ("r" if side == "l" else "l")
+        self.stop_evt = threading.Event()
+        self.thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self):
+        if self.trunk0 is not None:
+            self.thread.start()
+        return self
+
+    def stop(self) -> None:
+        self.stop_evt.set()
+        if self.thread.is_alive():
+            self.thread.join(timeout=1.0)
+        self.live.set(lean_warning=False)
+
+    def _hike_ref(self) -> Optional[float]:
+        """Training-shoulder height above the other shoulder at rest (median of the second before the cue)."""
+        now = time.monotonic()
+        d = [p[f"{self.side}_sho"][2] - p[f"{self.other}_sho"][2] for t, p in self.w.history()
+             if now - 1.5 <= t <= now and f"{self.side}_sho" in p and f"{self.other}_sho" in p]
+        return float(np.median(d)) if len(d) >= 5 else None
+
+    def _hike_now(self) -> Optional[float]:
+        now = time.monotonic()
+        d = [p[f"{self.side}_sho"][2] - p[f"{self.other}_sho"][2] for t, p in self.w.history()
+             if t >= now - LEAN_WINDOW_S and f"{self.side}_sho" in p and f"{self.other}_sho" in p]
+        return float(np.median(d)) if len(d) >= 5 else None
+
+    def _run(self) -> None:
+        said, active = set(), None
+        hike_ref = self._hike_ref()
+        while not self.stop_evt.wait(LEAN_POLL_S):
+            now = time.monotonic()
+            d = hand_rest.trunk_shift(self.w.history(), self.trunk0, now - LEAN_WINDOW_S)   # current lean (robust)
+            h = self._hike_now()
+            hike = None if (h is None or hike_ref is None) else h - hike_ref
+            want = None
+            if d == d and d > self.gate:
+                want = ("lean", "Don't lean forward - sit back and reach with your arm")
+            elif hike is not None and hike > HIKE_WARN_M:
+                want = ("hike", "Relax your shoulder - don't lift it while you reach")
+            if want and (active is None or active != want[0]):
+                active = want[0]
+                self.live.set(lean_warning=True, warn_text=want[1].replace(" - ", " – "))
+                if want[0] not in said:           # each warning spoken once per rep; the banner stays
+                    log.info(">>> %s", want[1])
+                    said.add(want[0])
+            elif not want and active is not None:
+                calm = ((d != d or d < LEAN_CLEAR_FRAC * self.gate) and
+                        (hike is None or hike < LEAN_CLEAR_FRAC * HIKE_WARN_M))
+                if calm:
+                    active = None
+                    self.live.set(lean_warning=False)
 
 
 class RdkLoadFeed:
@@ -706,7 +771,9 @@ def run(c, a, p7, lim, dry: bool):
                         live.set(move_stage="reach", move_t=time.time())
                         log.info(">>> REACH and touch the gripper")
                         bm.exclude_hand = True                    # the touching hand is meant to be close
+                        lw = LeanWatch(w, trunk0, live, (agent.gate if agent else 0.05), (a.init_hand or "left")[0]).start()
                         hit, react, peak = wait_touch(s, det, a.timeout)
+                        lw.stop()
                         bm.exclude_hand = False
                         shift = hand_rest.trunk_shift(w.history(), trunk0, t_cue) if trunk0 is not None else float("nan")
                         hits += hit

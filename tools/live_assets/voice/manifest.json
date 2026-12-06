@@ -120,6 +120,16 @@
   "text": "A new direction is unlocked."
  },
  {
+  "key": "dont_lift",
+  "pattern": "don't lift it",
+  "text": "Relax your shoulder. Don't lift it while you reach."
+ },
+ {
+  "key": "dont_lean",
+  "pattern": "don't lean",
+  "text": "Don't lean forward. Sit back, and reach with your arm."
+ },
+ {
   "key": "sit_back",
   "pattern": "Sit back",
   "text": "Sit back, and reach with your arm."

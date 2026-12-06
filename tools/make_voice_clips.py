@@ -40,6 +40,8 @@ PHRASES = [
     ("personal_best", r"personal best", "New personal best!"),
     ("level_up", r"Level up", "Level up! The targets move further out."),
     ("unlocked", r"Unlocked", "A new direction is unlocked."),
+    ("dont_lift", r"don't lift it", "Relax your shoulder. Don't lift it while you reach."),
+    ("dont_lean", r"don't lean", "Don't lean forward. Sit back, and reach with your arm."),
     ("sit_back", r"Sit back", "Sit back, and reach with your arm."),
     ("relax_shoulder", r"Relax your shoulder", "Relax your shoulder. Reach without lifting it."),
     ("quality_rest", r"quality dropped", "Let's take a short rest, then easier targets."),
