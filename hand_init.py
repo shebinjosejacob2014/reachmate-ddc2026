@@ -343,6 +343,13 @@ def _try_group(group):
     return last
 
 
+def _worker_signals() -> None:
+    """Search workers must not inherit the session's stop handlers: the pool ends them with SIGTERM."""
+    import signal
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
 def _parallel_try(cands, ctx):
     """try_target over all candidates on every CPU core (fork shares ctx); serial fallback."""
     global _CTX
@@ -357,7 +364,8 @@ def _parallel_try(cands, ctx):
     groups.sort(key=len, reverse=True)                   # big groups first: better load balance
     try:
         import multiprocessing as mp
-        with mp.get_context("fork").Pool(max(1, min(SEARCH_WORKERS, os.cpu_count() or 1))) as pool:
+        with mp.get_context("fork").Pool(max(1, min(SEARCH_WORKERS, os.cpu_count() or 1)),
+                                         initializer=_worker_signals) as pool:
             return pool.map(_try_group, groups, chunksize=1)
     except Exception:  # noqa: BLE001 - never fail the session because of the pool
         return [_try_group(g) for g in groups]
