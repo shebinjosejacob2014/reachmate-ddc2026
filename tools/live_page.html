@@ -225,25 +225,33 @@ fetch("assets/voice/manifest.json").then(r => r.json()).then(m => {
   clips = m.map(c => ({ key: c.key, re: new RegExp(c.pattern, "i") }));
 }).catch(() => {});
 function clipFor(text) { const c = clips.find(c => c.re.test(text || "")); return c ? `assets/voice/${c.key}.m4a` : null; }
-const clipQueue = [];
+/* One sound at a time, never back to back: no queue (a new clip is dropped while one plays, except the REACH
+   go-signal, which interrupts), >= GAP_MS of silence between clips, guidance at most once a minute. */
+const GAP_MS = 4000, SAME_MS = 8000, GUIDE_MS = 60000;
+const GUIDE = new Set(["sit_chair", "sit_down", "chair_back", "chair_closer", "turn_chair", "good_position",
+                       "hand_back", "hands_visible", "face_arm", "rest_hand", "not_seen"]);
+const lastKey = {};
+let lastEnd = 0;
 function playClip(src, urgent) {
-  if (urgent) { clipQueue.length = 0; if (clipAudio) { clipAudio.pause(); clipAudio = null; } }
-  clipQueue.push(src);
-  if (!clipAudio) nextClip();
-}
-function nextClip() {
-  const src = clipQueue.shift();
-  if (!src) { clipAudio = null; $("spk").classList.remove("live"); return; }
+  const key = src.split("/").pop().replace(".m4a", ""), now = Date.now();
+  if (!urgent) {
+    if (clipAudio) return;                                            // something is playing: drop, never queue
+    if (now - lastEnd < GAP_MS) return;                               // keep silence between sounds
+    if (now - (lastKey[key] || 0) < (GUIDE.has(key) ? GUIDE_MS : SAME_MS)) return;
+  } else if (clipAudio) { clipAudio.pause(); }
+  lastKey[key] = now;
   clipAudio = new Audio(src);
   $("spk").classList.add("live");
-  clipAudio.onended = clipAudio.onerror = () => { clipAudio = null; setTimeout(nextClip, 150); };
-  clipAudio.play().catch(() => { clipAudio = null; setTimeout(nextClip, 150); });
+  const done = () => { clipAudio = null; lastEnd = Date.now(); $("spk").classList.remove("live"); };
+  clipAudio.onended = clipAudio.onerror = done;
+  clipAudio.play().catch(done);
 }
 function say(text, urgent) {
   if (!voice.on || !text) return;
   const src = clipFor(text);
-  if (src) { playClip(src, urgent); return; }
-  if (!window.speechSynthesis) return;
+  if (src) { playClip(src, /reach and touch|^voice test$/i.test(text)); return; }
+  if (!window.speechSynthesis || clipAudio || speechSynthesis.speaking) return;      // fallback, also never stacked
+  urgent = true;
   if (urgent) { voice.queue = []; speechSynthesis.cancel(); voice.busy = false; }
   voice.queue.push(clean(text));
   pump();
@@ -264,6 +272,7 @@ function pump() {
 setInterval(() => { if (voice.on && window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.resume(); }, 5000);
 let actx = null;
 function chime(kind) {
+  return;   // one sound at a time: the voice clip is the only audio (chimes played on top of it)
   if (!voice.on) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
