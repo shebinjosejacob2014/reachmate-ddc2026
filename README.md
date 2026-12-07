@@ -8,7 +8,7 @@ A robot arm that coaches stroke survivors through reach-and-touch therapy. It me
 depth camera, places targets around them in 3D, adapts every repetition, and refuses to count a reach that cheats
 with the trunk or shoulder. **Everything runs on a D-Robotics RDK S100P – no cloud.**
 
-![ReachMate as seen by the RDK S100P: BPU person mask, pose skeleton and 3D body cloud of a seated patient next to the AIRBOT P7](docs/images/perception_rdk.jpg)
+![A seated person reaches out toward the AIRBOT P7 gripper during a ReachMate session](docs/images/cover.jpg)
 
 > 8 complete live sessions on site: **90 of 96 touches, 0 emergency stops.** Pose 5 ms and segmentation 10 ms on the
 > BPU, 3000-point body cloud in 14 ms, all on the board.
