@@ -166,3 +166,42 @@ venue); the comparison used the same thresholds for both.
 
 **Result / evidence.** Identical keypoints, 0.000 px maximum difference, with the same number of people:
 4 on the official test image and 1 on our 12-07 camera frame. Segmentation was checked at code level only.
+
+---
+
+## 2026-12-07 · Patient-facing prompts: count only real reaches, speak at once, praise, Chinese
+
+**Problem.** On the live screen, the team found the patient experience muddled:
+- The reach measurement showed "(1/3)" before any reach had happened.
+- Spoken prompts came late or were silently skipped.
+- Lines without a recording fell back to a second, robotic browser voice.
+- Technical text such as "path 89 mm from you, need 100" reached the patient.
+- The screen also spoke during the preview, before any session had started.
+
+**How AI helped.** Traced each symptom to its cause and redesigned the flow:
+- **Delay and dropped lines:** the page downloaded every clip at the moment it was needed, polled every 400 ms,
+  and dropped any line arriving within 4 s of the previous sound.
+- **Hold-then-count:** a reach counts only after the palm is seen out in front and held still for 0.8 s; then
+  "Got it – n of 3" is said and the next reach waits for the hand to return.
+- **Voice:** all clips are preloaded, the newest waiting line plays next, and only recorded voice is used.
+- **When the voice speaks:** silent in preview, after Stop and after "Session complete".
+- **Praise after a clean touch:** rotating lines and streaks (`praise.py`), plus separate lines for a touch with
+  lean and for a miss.
+- **Chinese:** a line under every instruction, with a 58 KB Noto Sans SC subset bundled because the board is
+  offline.
+
+**Manual check / correction.** The first simulator run never counted a reach, and debugging the simulated patient
+exposed two real bugs:
+- One rejected keypoint reading reset the hold.
+- The resting spot was re-measured while the hand was still on its way back, so later reaches did not look like
+  reaches.
+
+Both were fixed: single bad readings are skipped and real gaps still reset the hold; the resting spot is measured
+once. Review found one misleading line ("can't see your hand" when the hand was seen but not held), which now has
+its own wording.
+
+**Result / evidence.**
+- Simulator: 3/3 reaches counted, each only after the hold; praise and miss lines in the right order; 0 e-stops.
+- 247 tests pass on the board.
+- Every patient instruction maps to a recorded clip and a Chinese line (checked programmatically).
+- `hand_init.py`, `praise.py`, `tools/live_page.html`, `tests/test_praise_and_hold.py`.

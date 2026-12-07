@@ -59,7 +59,9 @@ distances, left/right and up/down – with the difficulty adapted every repetiti
 - **CPU (6 × Cortex-A78AE):** depth fusion into a 3D body, calibration check, target search in parallel on all
   cores, the adaptive coach, movement analysis, 50 Hz arm streaming and all safety checks.
 - **Web server:** the live screen (camera with skeleton and target, 3D reach map, current move, movement quality,
-  on-board load) and the voice, viewed from any browser.
+  on-board load) and the voice, viewed from any browser. Every instruction and label also has a Chinese line
+  (bundled Noto Sans SC subset, works offline). Voice clips are preloaded and play the moment a prompt appears;
+  the screen is silent in preview, after Stop, and after "Session complete".
 - **MCP server** (`tools/mcp_server.py`, Model Context Protocol over SSH stdio): any MCP-capable AI assistant can
   ask the board *"how did today's session go?"* or *"which reach directions are weakest?"*. Tools:
   `live_status`, `list_sessions`, `get_session`, `reach_history` (read-only) and `stop_session` (brakes the arm
@@ -78,8 +80,9 @@ our camera frame.
    the camera calibration predict; otherwise the session refuses (catches a bumped camera).
 3. **Seat check** – waits until the patient is seated (standing is detected) with the training shoulder 85–110 cm
    from the arm base, with spoken guidance.
-4. **Reach measurement** – the patient reaches 3 times; the camera measures the comfortable reach (the arm stays
-   still). Reaches only count if the palm leaves its rest position and is not far below the shoulder.
+4. **Reach measurement** – the patient reaches out to a comfortable distance and holds, 3 times; the camera
+   measures it (the arm stays still). A reach counts only once the palm is seen out in front and held still
+   (0.8 s); only then is "Got it – 1 of 3" said, and the next reach waits until the hand is back in the lap.
 5. **3D target search** – a dense grid around the patient (60–115 % of the reach, azimuth ±50°, elevation ±30°),
    each candidate checked for inverse kinematics with the gripper *facing the patient*, joint limits and margins,
    self-collision, keep-out zones around head/torso/forearms/thighs, and a smooth route. Runs on 6 cores.
@@ -89,8 +92,9 @@ our camera frame.
    **not counted**. No target repeats within 3 reps; directions rotate.
 7. **Touch** – detected from the arm's joint efforts (axial force via the Jacobian, rising-edge detector), no extra
    sensor; touches faster than 0.3 s after the cue are ignored as not reactions.
-8. **Feedback** – "Sit back" (trunk lean), "Relax your shoulder" (shoulder hiking > 4 cm), "Keep your wrist in your
-   lap" after each touch, level-ups, personal bests; if movement quality drops (slower, less smooth, more lean),
+8. **Feedback** – "Sit back" (trunk lean), "Relax your shoulder" (shoulder hiking > 4 cm); after each touch a
+   rotating praise line for a clean touch ("Great reach!", streaks at 3/5/10), a note for a touch with trunk lean,
+   "Nice try" for a miss (recorded clips, `praise.py`); level-ups, personal bests; if movement quality drops (slower, less smooth, more lean),
    a 10 s rest and two easier targets.
 9. **Report** – per direction: start vs now vs best; same-target start-vs-end table; movement quality.
 
@@ -123,15 +127,16 @@ sample). Everything else in this repository was built at the event.
 | Measurement | movement quality (SPARC smoothness, corrections, elbow/shoulder angles, trunk lean, shoulder hiking), robust trunk-lean filter |
 | On-board AI | BPU person segmentation + depth body cloud, RDK load monitor, benchmark vs typical single-board computer |
 | Experience | live web screen (3D reach map, current-move stepper, pill controls, full screen, New session / Clear history / Stop), recorded voice clips |
-| Verification | simulator of arm + patient, 238 automated tests, session logs and per-rep 3D recordings |
+| Verification | simulator of arm + patient, 247 automated tests, session logs and per-rep 3D recordings |
 | AI in the product | ReachMate MCP server (therapist's AI assistant reads results, can stop, never start); official RDK Docs MCP + hackathon CLI used for documentation lookups |
+| Day 3 (12-07) patient experience | reach measured only after the palm is held still, praise after each clean touch, instant voice (preloaded clips, nothing dropped), Chinese on screen, silent preview |
 | Day 3 (12-07 morning) | camera stand found raised ≈ 7 cm overnight → detected, recalibrated, verified live (tag 1.2 mm); final 3-rep session 3/3; board clock fixed |
 
 ### Team contributions
 | Member | Role and contributions |
 |---|---|
-| _[name – team leader]_ | _[fill in]_ |
-| _[name]_ | _[fill in]_ |
+| Shebin Jose Jacob | System and architecture design; software, coaching logic, perception, safety, live screen, MCP server, testing and documentation |
+| Nekhil | All hardware setup: robot arm, camera and board, arm calibration, power; demo video production |
 
 ---
 
@@ -175,7 +180,8 @@ Comparison with published figures for a typical single-board computer: `reports/
   SPARC −1.6 to −1.8 (typical of smooth reaching); implausible speeds are flagged instead of reported.
 
 ### Software verification
-- 238 automated tests (unit + regression + simulator) pass on the board; a full-session simulator
+- 247 automated tests (unit + regression + simulator) pass on the board (`python -m pytest -q tests/`, run on
+  2026-12-07); a full-session simulator
   (`tools/sim_session.py`) runs the same code against a simulated arm and patient.
 
 ### Applicable conditions
@@ -211,10 +217,13 @@ bystander safety zone using the BPU segmentation; functional grasp tasks with th
 ### Software
 - RDK S100P image with `hbm_runtime` and the bundled models in `/opt/hobot/model/s100/basic/`
   (`yolo11n_pose_nashe_640x640_nv12.hbm`, `yolo11n_seg_nashe_640x640_nv12.hbm`).
-- Python 3.10 virtual environment on the board with `arm_p7_sdk==1.2.8`, `pyorbbecsdk`, `numpy`, `scipy`,
-  `opencv-python`, `pyyaml`, `loguru`, `pytest`, and `mcp` 2.3 for the MCP server (the board has no internet:
-  download wheels on a laptop with `pip download mcp --platform manylinux2014_aarch64 --python-version 3.10
-  --only-binary=:all: -d wheels`, copy them over, `pip install --no-index --find-links wheels mcp`).
+- Python 3.10 virtual environment on the board (`python3 -m venv --system-site-packages .venv`, so it sees
+  `hbm_runtime`), then `pip install -r requirements.txt` plus the vendor wheels `arm-p7-sdk==1.2.8` and
+  `pyorbbecsdk2` 2.1.3. RDK S100P only; other machines are not supported. numpy, scipy, OpenCV, PyYAML and
+  pytest come with the RDK image; `requirements.txt` pins the rest at the board's versions and lists all of them. The board has no
+  internet: fetch the board's wheels on another computer with `pip download -r requirements.txt --platform
+  manylinux2014_aarch64 --python-version 3.10 --only-binary=:all: -d wheels`, copy `wheels/` to the board, then
+  `pip install --no-index --find-links wheels -r requirements.txt` there.
 - Configuration: `config.yaml` (joint limits, reach targets, named poses), calibration: `calib/T_cam_base.json`.
 
 ### Run
@@ -231,19 +240,20 @@ cd logs/calib_fit_now && python ../../tools/calib_fit_arm.py ../.. ../../calib/m
 # a session (or press "New session" on the live screen)
 bash tools/run_session.sh --init-hand left --reps 12 --shadow --demo --patient demo --yes
 
-# without the arm
+# on the board, without the arm moving
 python tools/sim_session.py --demo --reps 12     # full session vs simulated arm + patient
-python -m pytest -q tests/
+python -m pytest -q tests/                       # 247 tests
 python tools/bench_compute.py                    # on-board benchmark
 ```
 
-Connect an AI assistant to the board (MCP, stdio over SSH), e.g. for Claude Code on the laptop:
-```bash
-claude mcp add reachmate -- ssh sunrise@<board> "cd ~/reach_coach && .venv/bin/python tools/mcp_server.py"
+Connect any MCP-capable AI assistant or agent to the board (stdio over SSH) by adding this to its
+`mcpServers` configuration:
+```json
+{"reachmate": {"command": "ssh",
+               "args": ["sunrise@<board>", "cd ~/reach_coach && .venv/bin/python tools/mcp_server.py"]}}
 ```
-or in any client's `mcpServers` JSON: `{"reachmate": {"command": "ssh", "args": ["sunrise@<board>",
-"cd ~/reach_coach && .venv/bin/python tools/mcp_server.py"]}}`. Then ask e.g. *"Summarise the last three
-sessions and name the weakest direction."*
+Then ask e.g. *"Summarise the last three sessions and name the weakest direction."*
+
 Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
 
 ### Repository map
@@ -259,7 +269,7 @@ Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
 | `tools/live_server.py`, `tools/live_page.html`, `live_state.py` | live screen |
 | `tools/mcp_server.py`, `tools/reach_mcp_data.py` | MCP server for AI assistants (read results, safe stop) |
 | `tools/verify_pose_official.py` | side-by-side check of `pose.py` against the official S100 YOLO11-pose sample |
-| `tests/` | 238 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
+| `tests/` | 247 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
 
 ---
 
@@ -279,6 +289,7 @@ repository show each step):
 | Day-3 restart must be safe | morning checklist: copy calibration, brake-creep check, camera check | creep 4.7° on J4 → gravity-comp reset with the wrist held; a frame comparison showed the camera stand raised ≈ 7 cm → recalibration | tag check 1.2 mm live, 3/3 touches |
 | Therapists should query results with AI | MCP server over the existing session logs; read-only + safe stop, no start | MCP SDK 2.x renamed its server class and its anyio plugin broke the board's pytest → ported, plugin disabled in `pytest.ini`; board offline → wheels copied from the laptop | real MCP handshake over SSH: 5 tools listed, live status, sessions and reach history returned from the board |
 | Code must match the vendor's reference | RDK Docs MCP: search and read the official S100 YOLO11 pose and seg samples; compare with `pose.py` / `person_seg.py`; run both side by side | found the official sample passes its score threshold as NMS IoU while its docs say 0.7; we keep 0.7 and checked both variants | 0.000 px keypoint difference, same detections, on 2 images on the board |
+| Clear instructions, instant voice | hold-then-count reach measurement, praise lines, preloaded clips, Chinese line, silent preview | team saw counts announced before any reach, prompts spoken late or not at all, a second robotic voice; the simulator then exposed two more bugs (one bad keypoint reset the hold; the rest spot was re-measured while the hand was still out) | simulator: 3/3 reaches counted only after holding, praise and miss lines in order; 247 tests on the board |
 
 **Day 3:** adopted the official hackathon CLI and RDK Docs MCP; used them to verify the pose pipeline against
 D-Robotics' official sample and to check the submission rules.

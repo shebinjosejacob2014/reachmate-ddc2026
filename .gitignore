@@ -6,11 +6,10 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 logs/
-.claude/
 # raw data kept out of the repo (large / personal)
 *.npz
-ai_dev_log/claude_sessions/
-ai_dev_log/claude_memory/
+ai_dev_log/agent_sessions/
+ai_dev_log/agent_memory/
 # per-setup calibration (committed as dated snapshots instead)
 /calib/T_cam_base.json
 /calib/board_live/
