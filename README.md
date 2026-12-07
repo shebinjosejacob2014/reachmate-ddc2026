@@ -179,6 +179,23 @@ under every instruction and label, Title Case text and the Start Session button.
   where it is). **Starting motion is deliberately not exposed** – a session only starts from the live screen,
   next to the arm.
 
+**Ask the board – a real exchange (2026-12-07, after a 3-rep session on the arm).** An AI assistant connected to
+the MCP server was asked *"How did the last session go, and which direction is weakest?"*. It called two tools:
+
+```text
+get_session("20261207_110323")
+  summary: 3 reps, 2 touches, 67 %, mean reaction 2.93 s, mean trunk shift 2.1 cm, 0 lean flags
+  rep 1  100% az+0 el+0   touch  3.03 s  trunk 2.2 cm
+  rep 2  100% az+0 el-20  touch  2.84 s  trunk 1.7 cm
+  rep 3  105% az+0 el+0   miss            trunk 2.3 cm
+reach_history("demo")      weakest first
+  az+0 el+0    estimated edge  94 %   best 100 %
+  az+0 el-20   estimated edge 100 %   best 100 %
+```
+Its answer: two clean touches and one miss at 105 % straight ahead; straight ahead is now the weakest direction
+(edge 94 % of the measured reach), so the coach will bring the next target there slightly closer. The assistant can
+read and stop – it cannot start the arm.
+
 The pose pipeline follows D-Robotics' official S100 sample *Ultralytics YOLO11 pose on hbm_runtime*
 ([RDK S docs](https://developer.d-robotics.cc/rdk_s_doc/Algorithm_Application/Python_Sample/Ultralytics_YOLO11_Pose)),
 found and checked with the official RDK Docs MCP. `tools/verify_pose_official.py` runs that official sample and our

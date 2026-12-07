@@ -167,6 +167,22 @@ flowchart LR
   `reach_history`（只读）以及 `stop_session`（让机械臂原地刹停）。**有意不提供启动运动的能力**——训练只能在
   机械臂旁的大屏上启动。
 
+**向板端提问——一次真实的问答（2026-12-07，在机械臂上完成 3 次重复训练后）。** 连接到 MCP 服务的 AI 助手被问到
+*"上一次训练怎么样？哪个方向最弱？"*，它调用了两个工具：
+
+```text
+get_session("20261207_110323")
+  summary: 3 reps, 2 touches, 67 %, mean reaction 2.93 s, mean trunk shift 2.1 cm, 0 lean flags
+  rep 1  100% az+0 el+0   touch  3.03 s  trunk 2.2 cm
+  rep 2  100% az+0 el-20  touch  2.84 s  trunk 1.7 cm
+  rep 3  105% az+0 el+0   miss            trunk 2.3 cm
+reach_history("demo")      weakest first
+  az+0 el+0    estimated edge  94 %   best 100 %
+  az+0 el-20   estimated edge 100 %   best 100 %
+```
+它的回答：两次规范触碰，一次在正前方 105% 处未触碰；正前方现在是最弱的方向（边界为测得伸手范围的 94%），
+因此教练会把该方向的下一个目标稍微拉近。AI 助手可以读取数据和停止训练——但不能启动机械臂。
+
 姿态处理流程遵循地瓜机器人官方 S100 示例 *Ultralytics YOLO11 pose on hbm_runtime*
 （[RDK S 文档](https://developer.d-robotics.cc/rdk_s_doc/Algorithm_Application/Python_Sample/Ultralytics_YOLO11_Pose)），
 通过官方 RDK Docs MCP 查找并核对。`tools/verify_pose_official.py` 在板端并排运行官方示例与我们的
