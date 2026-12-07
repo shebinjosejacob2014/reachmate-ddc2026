@@ -1,11 +1,13 @@
 # AI-native development record
 
+**English** · [中文](README.zh-CN.md)
+
 The hackathon asks every team to show **requirement → AI-assisted development → manual inspection and
 modification → real-machine verification**. This folder is that record for ReachMate.
 
 | Path | What |
 |---|---|
-| `EVENT_LOG.md` | Curated log of the non-trivial work done during the event (2026-12-05 → 12-07): problem → how AI helped → what we checked or corrected by hand → result on the real arm → evidence. Failures are recorded too. |
+| `EVENT_LOG.md` (中文: `EVENT_LOG.zh-CN.md`) | Curated log of the event (2026-12-05 → 12-07): how the team guided the AI, the mistakes we made, and entries of problem → how AI helped → what we checked or corrected by hand → result on the real arm → evidence. Failures are recorded too. |
 | `../README.md` §6 | One-table summary of the same loops. |
 | git history | Every change is a commit; most commit messages carry the measured result that justified it. |
 

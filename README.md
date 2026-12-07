@@ -372,7 +372,7 @@ repository show each step):
 **Day 3:** adopted the official hackathon CLI and RDK Docs MCP; used them to verify the pose pipeline against
 D-Robotics' official sample and to check the submission rules.
 
-Detailed entries: `ai_dev_log/EVENT_LOG.md`. How AI took part at each stage: `ai_dev_log/README.md`.
+Detailed entries, how the team guided the AI and the mistakes we made: `ai_dev_log/EVENT_LOG.md` (中文: `ai_dev_log/EVENT_LOG.zh-CN.md`). How AI took part at each stage: `ai_dev_log/README.md`.
 
 ---
 

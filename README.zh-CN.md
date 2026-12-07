@@ -352,7 +352,7 @@ python tools/bench_compute.py                    # 板端基准测试
 
 **第 3 天：** 采用官方黑客松 CLI 与 RDK Docs MCP，用它们对照地瓜机器人官方示例验证姿态处理流程，并核对提交规则。
 
-详细记录：`ai_dev_log/EVENT_LOG.md`。AI 在各阶段如何参与：`ai_dev_log/README.md`。
+详细记录（含团队如何指导 AI 以及我们犯过的错误）：`ai_dev_log/EVENT_LOG.zh-CN.md`。AI 在各阶段如何参与：`ai_dev_log/README.zh-CN.md`。
 
 ---
 

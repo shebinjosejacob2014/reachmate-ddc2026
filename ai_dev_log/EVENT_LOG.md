@@ -1,9 +1,51 @@
-# AI-assisted development log — event work (from 2026-12-05)
+# AI-assisted development log — event work (2026-12-05 → 12-07)
 
-Everything in this file was done **during the hackathon**.
+**English** · [中文](EVENT_LOG.zh-CN.md)
 
-Only non-trivial engineering is logged: problems that needed diagnosis, design decisions,
-and integrations. Each entry: problem → how AI helped → result → evidence.
+Everything in this file was done **during the hackathon**, by the team working with an AI coding agent in the
+terminal (connected to the RDK S100P over SSH). The team set the goals, approved every arm motion and corrected the
+agent when it was wrong; the agent researched, wrote code, ran the tools and read the logs. Failures are recorded as
+honestly as successes.
+
+Each entry: **problem → how AI helped → manual check / correction → result → evidence**.
+
+## How the team guided the AI
+
+| When (local) | What the team said | What changed |
+|---|---|---|
+| 12-05, throughout | Motion only after an explicit go from the person at the arm ("nothing around", "holding the wrist") | Every move was proposed first with what would move; nothing moved unattended. On 12-07 the team simplified it: a plain "go" is the approval. |
+| 12-05 19:57 | "Make complex moves very slowly without affecting anything" | Staged bring-up: read-only → hold → 5 mm lift → single joints at low speed |
+| 12-05 20:19 | "Start movements of each joint from its min to maximum slowly" | Joint-by-joint sweeps; the team fixed the safe box per joint from what it saw (J1, J4 −90…−20, J2 −65…0) |
+| 12-05 21:48 | "Build random complicated movement inside this safe zone – and how will we prevent the collision itself?" | Self-collision capsules and floor clearance in the motion planner, then random-motion tests |
+| 12-06 00:10 | "Why the hell is it getting e-stopped" | E-stops from our code replaced by gentle stops; preflight refuses instead of stopping mid-move |
+| 12-06 09:32 | "There's no room for any more errors … find a more suitable way with only 1 camera" | Research on single-camera hand localisation before any new code (`reports/Single camera hand reach design.md`) |
+| 12-06 09:36 | "Instead of a fixed planning, can we plan dynamically using the feedback from the camera?" | Camera-measured reach and personalised targets instead of fixed positions |
+| 12-06 10:14 | "Do a deep research, we're going to push it to a clinical level; no movement till I approve" | Clinical evidence review (`reports/Clinical robotic reach training.md`) → 80 % success point, trunk-compensation gating, re-test on the baseline targets |
+| 12-06 12:23 | "False touch detected" | Touch detector rebuilt from recorded taps (entry below) |
+| 12-06 13:07 | "Do good research before proposing something, with proper evidence" | Standing rule from then on: measure first, show the evidence, then propose |
+| 12-06 15:15 | "No, you'll make an e-stop – what if we increase the speed to 10 %?" | Speed-aware tracking limits instead of a fixed tolerance |
+| 12-06 16:00 | "You're doing something wrong, I'm just 14 cm away from the arm" | Found two different distance definitions (chair edge vs shoulder-to-base); one definition, shown on screen |
+| 12-06 16:33 | "Why are you just repeating targets – disperse them in 3D" | Denser 3D target grid, direction rotation, no repeats within 3 reps, demo mode |
+| 12-06 18:51 | "Why are you asking me to sit too close, further in than the arm can reach?" | Seat range fixed by the team at 85–110 cm shoulder-to-base |
+| 12-06 19:54 | "2 voices, why" | One voice only: recorded clips on the page, a single speaking tab |
+| 12-06 evening | Turn J7, then J6, for the rest pose | Gripper-straight-down park pose the model search had missed (entry below) |
+| 12-07 morning | Instructions only during a session; count a reach only after the palm is detected; praise after each touch; Chinese on screen | Patient-facing prompts reworked (last entry) |
+
+## Mistakes we made (and what fixed them)
+
+| Mistake | How it showed | Fix |
+|---|---|---|
+| Fixed 3° tracking limit and start poses at a joint limit | E-stops in normal moves (12-05) | Speed-aware limits, gentle stop, preflight that refuses |
+| First touch threshold too sensitive | "False touch detected" while the patient was still | Baseline re-taken when disturbed, hysteresis, refractory period, threshold from recorded taps |
+| Two distance definitions | Screen said "move closer" while the team was 14 cm from the arm | One definition (training shoulder to arm base), seat range 85–110 cm |
+| Coarse target grid + far seat | The same target again and again | Denser grid, rotation, no repeats |
+| A bystander tracked as the patient | A 58 cm "lean" | Seat check, robust trunk filter, regression test |
+| Keypoint jitter read as speed | Implausible hand speeds; an "improvement" claim that was not real | Zero-phase low-pass, plausibility gate; the claim was retracted (entry below) |
+| Laptop voice, then the page voice in every open tab | Robotic voice; an echo | Recorded clips; one speaking tab |
+| Model search grid missed J7 near −80° | Rest pose only 46–71° down | The team's manual J7/J6 suggestion |
+| Live page opened at the board's IP | "Page not reachable" on 12-07 | The page is reached through an SSH tunnel at 127.0.0.1:8080 |
+| Two programs opened the camera at once | The camera dropped off USB on 12-07 | USB controller reset; the capture tool can no longer start or stop the preview |
+| Counted "1/3" before any reach; a "can't see your hand" line when the hand was seen | Confusing prompts | Hold-then-count; separate "let's try once more" line |
 
 ---
 
@@ -48,6 +90,97 @@ completed exactly on target with 0.0 mm drop, but J4 ended 0.01° from the watch
 this fold can't be lifted with fixed orientation, which shaped the next step.
 
 **Evidence.** `tools/p7_first_motion.py`, `reachmate/motion/p7_guard.py`, `tests/test_p7_guard.py`.
+
+---
+
+## 2026-12-05/06 · Camera-to-arm calibration you can trust
+
+**Problem.** Every safety distance and every target depends on knowing where the camera is relative to the arm.
+The first calibration looked fine but placed the arm about 11 cm away from where it really was – a silent error that
+would have put targets in the wrong place without any warning.
+
+**How AI helped.** Built a calibration that checks itself:
+- The arm moves through 5 poses while the camera records depth.
+- The P7's own link meshes, placed by its kinematics, are fitted to the depth point cloud (trimmed ICP).
+- An ArUco tag on the gripper is fitted at the same time, as a second, independent measurement.
+- At the start of every session the tag must be within 10 mm of where the calibration predicts, otherwise the session
+  refuses.
+
+**Manual check / correction.** The team mounted the camera rigidly and taped the tag where the agent showed on a
+camera frame. The camera was knocked twice on site (94–113 mm and 30 mm); both times the start check refused, as
+designed, and a recalibration fixed it. On 12-07 the stand had been raised overnight and was caught the same way.
+
+**Result / evidence.** Arm-mesh fit median 3.2 mm, tag 0.8–3.4 mm across 5 poses, start check 0.5–4.7 mm; after the
+12-07 recalibration 1.2 mm live. `tools/p7_calib_capture.py`, `tools/calib_fit_arm.py`,
+`reachmate/perception/calib_check.py`, `calib/`.
+
+---
+
+## 2026-12-06 · Touch detection from the arm's own joint efforts (and a false touch)
+
+**Problem.** The patient touches the gripper; the system must notice reliably, with no extra sensor, and never
+"see" a touch that did not happen.
+
+**How AI helped.** Recorded the team tapping the gripper at several positions with a live bar display (threshold in
+the middle, a counter of detected touches), then built a detector from those recordings: the joint efforts are turned
+into an axial force through the arm's Jacobian, a rising-edge detector fires on a clear jump above the resting
+baseline, and the baseline is re-measured at every pose.
+
+**Manual check / correction.** The team reported "false touch detected" while nobody touched the arm. The
+recordings showed why: after a tap the efforts rebound and drift slowly, and a baseline measured while someone touched
+(or while the arm settled) set the level wrong. Fix, each case covered by a test (resting noise, light tap, offset with
+rebound, slow drift, pull direction, joint weights): a touch is released only once the signal has dropped back, a 0.6 s
+refractory period follows each touch, a disturbed baseline is detected and measured again, and touches faster than
+0.3 s after the cue are ignored as not real reactions. Replayed on all recordings: 0 false touches in 40 s untouched,
+13 of about 14 very light taps found. A shorter refractory period caught one more tap but started double-counting, so
+the safer setting was kept. The team then re-tested live at four positions: 15 s without touching (the counter had to
+stay at 0), then light and normal taps.
+
+**Result / evidence.** No false touches in the following live sessions; real taps measured 1.4–17× the resting
+noise, live touches 1.2–7× the threshold. `reachmate/motion/touch_detect.py`, `tests/test_touch_detect.py`.
+
+---
+
+## 2026-12-06 · The adaptive coach: from a fixed staircase to a Bayesian reach model
+
+**Problem.** Targets that stay the same become too easy or too hard within minutes, and research says repetition only
+helps if difficulty keeps pace with the patient.
+
+**How AI helped.** After the team asked for clinical-level research, the agent reviewed the evidence on robot-aided
+reach training and proposed the design:
+- First a simple staircase (3 clean successes → 5 % further, 1 failure → 5 % closer).
+- Then, because a staircase wastes reps finding the edge, a Psi-style Bayesian model per direction:
+  P(clean touch | distance), updated after every rep.
+- Training targets sit at the predicted **80 % success** point, with a probe near 50 % every few reps.
+- A touch with trunk lean beyond the gate is **not counted** (a "clean" touch only).
+- The session ends with a re-test on exactly the baseline targets, so start and end can be compared fairly.
+
+**Manual check / correction.** The team saw the same target repeated and asked for targets spread in 3D; the agent
+found the cause (coarse grid plus a far seat), densified the grid, rotated directions and banned repeats within 3
+reps. The team also set the demo rules: every direction unlocked, no repeats, no carry-over from earlier sessions.
+
+**Result / evidence.** Live sessions with targets in up to 7 directions, 90/96 touches over 8 sessions.
+`reachmate/coach/reach_model.py`, `reachmate/coach/adapt_core.py`, `tests/test_reach_model.py`,
+`tests/test_adapt_core.py`, `reports/Clinical robotic reach training.md`.
+
+---
+
+## 2026-12-06 · Movement quality: a claim we had to retract
+
+**Problem.** Therapists judge *how* a patient reaches: smoothness, number of corrections, elbow extension, trunk lean,
+shoulder hiking. We wanted the same numbers from one camera.
+
+**How AI helped.** Implemented the standard measures (SPARC smoothness, movement units, joint angles, trunk shift)
+from the 3D keypoints of every rep.
+
+**Manual check / correction.** An early report said movement quality had "improved" during a session. Checked
+against the real recordings, it did not hold: the keypoints jitter about 13 mm per frame, which the speed estimate
+turned into fake speed peaks. The claim was retracted. Fix: a zero-phase low-pass filter, the reach onset measured
+relative to the hand's own rest, and a plausibility gate that flags impossible speeds instead of reporting them. The
+report now only compares first and last thirds on different targets as "indicative".
+
+**Result / evidence.** On 12 recorded real reaches, clean reaches show 1 movement unit and SPARC −1.6 to −1.8, typical
+of smooth reaching. `reachmate/coach/movement_quality.py`, `tests/test_movement_quality.py`, `data/recordings/`.
 
 ---
 
