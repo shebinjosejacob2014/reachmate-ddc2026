@@ -27,6 +27,10 @@ with the trunk or shoulder. **Everything runs on a D-Robotics RDK S100P – no c
 | ArUco tag (4×4_50, 50 mm) | taped on the gripper for the camera-to-arm calibration check |
 | Chair, screen | patient seat; any browser shows the live screen |
 
+| AIRBOT P7 with the G2P gripper and ArUco tag | Orbbec Gemini 336L on its stand | D-Robotics RDK S100P |
+|---|---|---|
+| ![AIRBOT P7 arm at the venue](docs/images/photo_arm.jpg) | ![Orbbec Gemini 336L depth camera](docs/images/photo_camera.jpg) | ![RDK S100P board](docs/images/photo_rdk_s100p.jpg) |
+
 **Software and services**
 
 | Software | Used for |

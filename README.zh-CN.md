@@ -27,6 +27,10 @@
 | ArUco 标签（4×4_50，50 mm） | 贴在夹爪上，用于相机—机械臂标定自检 |
 | 椅子、显示屏 | 患者座椅；任意浏览器即可显示实时大屏 |
 
+| AIRBOT P7（G2P 夹爪与 ArUco 标签） | 支架上的奥比中光 Gemini 336L | 地瓜机器人 RDK S100P |
+|---|---|---|
+| ![会场中的 AIRBOT P7 机械臂](docs/images/photo_arm.jpg) | ![奥比中光 Gemini 336L 深度相机](docs/images/photo_camera.jpg) | ![RDK S100P 开发板](docs/images/photo_rdk_s100p.jpg) |
+
 **软件与服务**
 
 | 软件 | 用途 |
