@@ -6,6 +6,10 @@
 <title>ReachMate – live session</title>
 <style>
   @font-face { font-family: "Inter"; src: url("assets/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  /* Chinese: Noto Sans SC (SIL OFL, assets/NotoSansSC-OFL.txt) cut to the characters this page uses, so it works on
+     any screen with the board offline. After adding Chinese text, regenerate: pyftsubset NotoSansSC[wght].ttf
+     --text-file=<page characters> --flavor=woff2 --output-file=tools/live_assets/NotoSansSC-subset.woff2 */
+  @font-face { font-family: "NotoSC"; src: url("assets/NotoSansSC-subset.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   :root {
     --bg: #ffffff; --ink: #111827; --ink2: #374151; --grey: #6b7280; --faint: #9ca3af; --line: #e5e7eb; --fill: #f3f4f6;
     --blue: #2563eb; --blue-d: #1d4ed8; --blue-l: #bfd0f7; --good: #16a34a; --warn: #dc2626;
@@ -26,6 +30,17 @@
   .instrbox { min-width: 0; }
   .instr { white-space: nowrap; overflow: hidden; line-height: 1.1; letter-spacing: -0.025em; font-size: 72px; }
   .instr.reach { color: var(--blue); }
+  /* Every word capitalised (Title Case). Text with numbers and units is title-cased in JS (titleCase) instead,
+     so "3.2 s" or "118 cm" keep their units. */
+  body { text-transform: capitalize; }
+  #instr, #target, .moveline, .num, .v, .rdk b, #pairs td { text-transform: none; }
+  .zhi { margin-left: 10px; font-family: "NotoSC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+  .instr-zh { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; margin-top: var(--s1);
+              font-family: "NotoSC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+              font-weight: 500; color: var(--ink2); font-size: 30px; }
+  .instr-zh.reach { color: var(--blue); }
+  .zh { display: block; font-family: "NotoSC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+        font-size: 0.85em; font-weight: 400; color: var(--grey); }
   .sub { display: flex; gap: var(--s3); align-items: baseline; margin-top: var(--s2); font-size: var(--t-lg); color: var(--grey);
          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub .ph { color: var(--ink); font-weight: 600; }
@@ -37,7 +52,8 @@
 
   /* ---- main ---- */
   main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s6); padding: var(--s4) var(--s6) var(--s3); min-height: 0; }
-  .col { display: flex; flex-direction: column; gap: var(--s4); min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: var(--s4); min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .col::-webkit-scrollbar { display: none; }      /* content never runs under the footer; it scrolls instead */
   .sec { border-top: 1px solid var(--line); padding-top: var(--s3); }
   .col > .sec:first-child { border-top: 0; padding-top: 0; }
   h2 { margin: 0 0 var(--s2); font-size: var(--t-sm); font-weight: 500; color: var(--grey); letter-spacing: 0; }
@@ -89,9 +105,10 @@
   .rdk .right { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2); }
   .info { overflow: hidden; display: flex; gap: var(--s4); min-width: 0; flex: 1 1 auto; }
   .right { flex: 0 0 auto; }
+  .rdk .info span { flex: 0 0 auto; }              /* info items never squeeze into the buttons; extra ones are cut */
 
   /* ---- pill buttons ---- */
-  .btn { font: 500 var(--t-sm) var(--font); height: 36px; padding: 0 var(--s3); border-radius: 999px; cursor: pointer; white-space: nowrap;
+  .btn { text-transform: capitalize; font: 500 var(--t-sm) var(--font); height: 36px; padding: 0 var(--s3); border-radius: 999px; cursor: pointer; white-space: nowrap;
          background: #fff; color: var(--ink2); border: 1px solid var(--line); transition: background .15s, border-color .15s, color .15s; }
   .btn:hover { background: var(--fill); border-color: #d1d5db; }
   .btn:active { background: var(--line); }
@@ -127,6 +144,7 @@
 <header class="band">
   <div class="instrbox">
     <div class="instr" id="instr" aria-live="polite">Getting ready</div>
+    <div class="instr-zh" id="instrzh" lang="zh-CN">准备中</div>
     <div class="sub"><span class="ph" id="phase">Waiting</span><span id="target"></span></div>
   </div>
   <div class="ringbox" aria-label="Session progress">
@@ -139,43 +157,43 @@
 
 <main>
   <section class="col">
-    <div class="cam"><img id="cam" alt="Live camera with body tracking and the current target"><div class="empty" id="camempty">Camera starts with the session</div></div>
+    <div class="cam"><img id="cam" alt="Live camera with body tracking and the current target"><div class="empty" id="camempty">Camera starts with the session<span class="zh" lang="zh-CN">训练开始后显示摄像头画面</span></div></div>
     <div class="sec">
-      <h2>How the last reach moved</h2>
+      <h2>How the last reach moved<span class="zh" lang="zh-CN">上一次伸手的动作</span></h2>
       <div class="mq">
-        <div class="tile" id="t_sparc"><div class="v">—</div><div class="n">Smoothness</div><div class="x">near −1.5 is fluent</div></div>
-        <div class="tile" id="t_peaks"><div class="v">—</div><div class="n">Corrections</div><div class="x">1 is one clean move</div></div>
-        <div class="tile" id="t_elbow"><div class="v">—</div><div class="n">Elbow opening</div><div class="x">180° is fully straight</div></div>
-        <div class="tile" id="t_sho"><div class="v">—</div><div class="n">Shoulder lift</div><div class="x">upper arm height</div></div>
-        <div class="tile" id="t_hike" hidden><div class="v">—</div><div class="n">Shoulder hiking</div><div class="x">less is better</div></div>
-        <div class="tile" id="t_trunk"><div class="v">—</div><div class="n">Trunk lean</div><div class="x">less is better</div></div>
+        <div class="tile" id="t_sparc"><div class="v">—</div><div class="n">Smoothness<span class="zh" lang="zh-CN">流畅度</span></div><div class="x">near −1.5 is fluent</div></div>
+        <div class="tile" id="t_peaks"><div class="v">—</div><div class="n">Corrections<span class="zh" lang="zh-CN">修正次数</span></div><div class="x">1 is one clean move</div></div>
+        <div class="tile" id="t_elbow"><div class="v">—</div><div class="n">Elbow opening<span class="zh" lang="zh-CN">肘部伸展</span></div><div class="x">180° is fully straight</div></div>
+        <div class="tile" id="t_sho"><div class="v">—</div><div class="n">Shoulder lift<span class="zh" lang="zh-CN">肩部抬起</span></div><div class="x">upper arm height</div></div>
+        <div class="tile" id="t_hike" hidden><div class="v">—</div><div class="n">Shoulder hiking<span class="zh" lang="zh-CN">耸肩</span></div><div class="x">less is better</div></div>
+        <div class="tile" id="t_trunk"><div class="v">—</div><div class="n">Trunk lean<span class="zh" lang="zh-CN">躯干前倾</span></div><div class="x">less is better</div></div>
       </div>
     </div>
   </section>
 
   <section class="col">
     <div class="sec">
-      <div class="maphead"><h2>Reach space in 3D</h2>
+      <div class="maphead"><h2>Reach space in 3D<span class="zh" lang="zh-CN">三维伸手范围</span></h2>
         <div class="legend"><span><i style="border:2px solid #d1d5db;background:#fff"></i>start</span><span><i style="background:#93a8d8"></i>now</span>
           <span><i style="border:2px solid #111827;background:#fff"></i>best</span><span><i style="background:var(--blue)"></i>target</span></div></div>
       <canvas id="map3d" aria-label="3D view of reach in each direction"></canvas>
       <div class="stats">
-        <div class="stat"><span class="num" id="succ">—</span><span>clean touches</span></div>
-        <div class="stat"><span class="num" id="rt">—</span><span>average reaction</span></div>
-        <div class="stat"><span class="num" id="gate">—</span><span>trunk lean allowed</span></div>
+        <div class="stat"><span class="num" id="succ">—</span><span>clean touches<span class="zh" lang="zh-CN">规范触碰</span></span></div>
+        <div class="stat"><span class="num" id="rt">—</span><span>average reaction<span class="zh" lang="zh-CN">平均反应时间</span></span></div>
+        <div class="stat"><span class="num" id="gate">—</span><span>trunk lean allowed<span class="zh" lang="zh-CN">允许的躯干前倾</span></span></div>
       </div>
     </div>
     <div class="sec">
-      <h2>Current move</h2>
+      <h2>Current move<span class="zh" lang="zh-CN">当前动作</span></h2>
       <div class="steps" id="steps">
-        <div class="step" data-i="0">Move to target<small>&nbsp;</small></div>
-        <div class="step" data-i="1">Reach now<small>&nbsp;</small></div>
-        <div class="step" data-i="2">Touched<small>&nbsp;</small></div>
-        <div class="step" data-i="3">Return<small>&nbsp;</small></div>
+        <div class="step" data-i="0">Move to target<span class="zh" lang="zh-CN">前往目标</span><small>&nbsp;</small></div>
+        <div class="step" data-i="1">Reach now<span class="zh" lang="zh-CN">现在伸手</span><small>&nbsp;</small></div>
+        <div class="step" data-i="2">Touched<span class="zh" lang="zh-CN">已触碰</span><small>&nbsp;</small></div>
+        <div class="step" data-i="3">Return<span class="zh" lang="zh-CN">返回</span><small>&nbsp;</small></div>
       </div>
       <div class="moveline" id="moveline"></div>
     </div>
-    <div class="sec"><h2>Same target, start vs end</h2><div id="pairs"></div></div>
+    <div class="sec"><h2>Same target, start vs end<span class="zh" lang="zh-CN">同一目标：开始与结束对比</span></h2><div id="pairs"></div></div>
   </section>
 </main>
 
@@ -199,8 +217,7 @@
   <p id="askmsg" class="msg"></p></div></div>
 
 <div class="leanwarn" id="leanwarn" hidden>Don't lean forward – sit back and reach with your arm</div>
-<div class="gate" id="gateov"><div class="card"><button id="vstart" class="btn primary lg" type="button">Start (sound and full screen)</button>
-  <p>One click turns on the coach voice and full screen</p></div></div>
+<div class="gate" id="gateov"><div class="card"><button id="vstart" class="btn primary lg" type="button">Start Session<span class="zhi" lang="zh-CN">开始训练</span></button></div></div>
 
 <script>
 "use strict";
@@ -227,41 +244,82 @@ if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pic
 const clean = (t) => String(t || "").replace(/\(.*?\)/g, "").replace(/\s+-\s+/g, ", ").replace(/\s+/g, " ").trim();
 /* Voice clips (tools/make_voice_clips.py): natural recorded voice played as audio - reliable in Chrome after one
    click. Browser speech synthesis is only the fallback for text without a clip. */
-let clips = [], clipAudio = null;
+let clips = [], clipAudio = null;        // clipAudio: the sound playing now (WebAudio source or <audio> fallback)
+const buffers = {};                      // key -> decoded clip, all loaded up front: no download delay at play time
+function audioCtx() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* optional */ }
+  return actx;
+}
+function preloadClips() {
+  const ctx = audioCtx();
+  if (!ctx) return;
+  for (const c of clips) {
+    if (buffers[c.key]) continue;
+    fetch(`assets/voice/${c.key}.m4a`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))
+      .then(buf => { buffers[c.key] = buf; }).catch(() => {});
+  }
+}
 fetch("assets/voice/manifest.json").then(r => r.json()).then(m => {
   clips = m.map(c => ({ key: c.key, re: new RegExp(c.pattern, "i") }));
+  preloadClips();
 }).catch(() => {});
-function clipFor(text) { const c = clips.find(c => c.re.test(text || "")); return c ? `assets/voice/${c.key}.m4a` : null; }
-/* One sound at a time, never back to back: no queue (a new clip is dropped while one plays, except the REACH
-   go-signal, which interrupts), >= GAP_MS of silence between clips, guidance at most once a minute. */
-const GAP_MS = 4000, SAME_MS = 8000, GUIDE_MS = 60000;
+function clipFor(text) { const c = clips.find(c => c.re.test(text || "")); return c ? c.key : null; }
+/* One sound at a time, never stacked. A line that arrives while a clip plays waits (only the newest waiting line
+   is kept, older ones are dropped) and plays after a short gap; the REACH go-signal and posture warnings interrupt.
+   Guidance (seat, hand position) at most once a minute; the same line not again within SAME_MS.
+   Only recorded clips are played: a line without a clip is shown but not spoken (no second, robotic voice). */
+const GAP_MS = 350, SAME_MS = 8000, GUIDE_MS = 60000, STALE_MS = 6000;
 const GUIDE = new Set(["sit_chair", "sit_down", "chair_back", "chair_closer", "turn_chair", "good_position",
-                       "hand_back", "hands_visible", "face_arm", "rest_hand", "not_seen"]);
+                       "hand_back", "hands_visible", "face_arm", "rest_hand"]);
 const lastKey = {};
-let lastEnd = 0;
-function playClip(src, urgent) {
-  const key = src.split("/").pop().replace(".m4a", ""), now = Date.now();
-  if (!urgent) {
-    if (clipAudio) return;                                            // something is playing: drop, never queue
-    if (now - lastEnd < GAP_MS) return;                               // keep silence between sounds
-    if (now - (lastKey[key] || 0) < (GUIDE.has(key) ? GUIDE_MS : SAME_MS)) return;
-  } else if (clipAudio) { clipAudio.pause(); }
-  lastKey[key] = now;
-  clipAudio = new Audio(src);
+let lastEnd = 0, pending = null;
+function allowed(key, now) { return now - (lastKey[key] || 0) >= (GUIDE.has(key) ? GUIDE_MS : SAME_MS); }
+function stopClip() {
+  const c = clipAudio;
+  clipAudio = null;
+  if (c) { try { if (c.stop) c.stop(); else c.pause(); } catch (e) { /* already ended */ } }
+  $("spk").classList.remove("live");
+}
+function startClip(key) {
+  lastKey[key] = Date.now();
   $("spk").classList.add("live");
-  const done = () => { clipAudio = null; lastEnd = Date.now(); $("spk").classList.remove("live"); };
-  clipAudio.onended = clipAudio.onerror = done;
-  clipAudio.play().catch(done);
+  const done = (c) => { if (clipAudio !== c) return; clipAudio = null; lastEnd = Date.now();
+                        $("spk").classList.remove("live"); setTimeout(flush, GAP_MS); };
+  const ctx = audioCtx();
+  if (ctx && buffers[key]) {
+    if (ctx.state !== "running") ctx.resume();
+    const src = ctx.createBufferSource();
+    src.buffer = buffers[key];
+    src.connect(ctx.destination);
+    src.onended = () => done(src);
+    clipAudio = src;
+    src.start();
+  } else {                                                           // not decoded yet: stream it
+    const el = new Audio(`assets/voice/${key}.m4a`);
+    clipAudio = el;
+    el.onended = el.onerror = () => done(el);
+    el.play().catch(() => done(el));
+  }
+}
+function flush() {
+  if (!pending || clipAudio) return;
+  const wait = GAP_MS - (Date.now() - lastEnd);
+  if (wait > 0) { setTimeout(flush, wait); return; }
+  const p = pending;
+  pending = null;
+  if (Date.now() - p.t < STALE_MS && allowed(p.key, Date.now())) startClip(p.key);
+}
+function playClip(key, urgent) {
+  const now = Date.now();
+  if (!allowed(key, now) && !urgent) return;
+  if (urgent) { pending = null; stopClip(); startClip(key); return; }
+  pending = { key, t: now };                                         // newest line replaces any older waiting one
+  flush();
 }
 function say(text, urgent) {
   if (!voice.on || !text) return;
-  const src = clipFor(text);
-  if (src) { playClip(src, /reach and touch|don't lean|don't lift|^voice test$/i.test(text)); return; }
-  if (!window.speechSynthesis || clipAudio || speechSynthesis.speaking) return;      // fallback, also never stacked
-  urgent = true;
-  if (urgent) { voice.queue = []; speechSynthesis.cancel(); voice.busy = false; }
-  voice.queue.push(clean(text));
-  pump();
+  const key = clipFor(text);
+  if (key) playClip(key, /reach and touch|don't lean|don't lift|^voice test$/i.test(text));
 }
 function pump() {
   if (voice.busy || !voice.queue.length) return;
@@ -299,18 +357,19 @@ const voiceChan = ("BroadcastChannel" in window) ? new BroadcastChannel("reachma
 if (voiceChan) voiceChan.onmessage = (e) => { if (e.data && e.data.claim && e.data.id !== tabId && voice.on) setVoice(false, true); };
 function setVoice(on, fromOtherTab) {
   if (on && voiceChan && !fromOtherTab) voiceChan.postMessage({ claim: true, id: tabId });
-  if (!on && clipAudio) { clipAudio.pause(); clipAudio = null; }
+  if (!on) { pending = null; stopClip(); }
   voice.on = on;
   $("vbtn").textContent = on ? "Voice on" : "Voice off";
   $("vbtn").classList.toggle("on", on);
   $("gateov").hidden = true;
   if (on) {
     pickVoice();
-    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { /* optional */ }
+    const ctx = audioCtx();
+    if (ctx) { ctx.resume(); preloadClips(); }
     say("Voice on. I will read each instruction.", true);
   } else if (window.speechSynthesis) { voice.queue = []; speechSynthesis.cancel(); }
 }
-$("vstart").onclick = () => { setVoice(true); fullScreen(true); playClip("assets/voice/voice_test.m4a", true); };
+$("vstart").onclick = () => { setVoice(true); fullScreen(true); playClip("voice_test", true); };
 function fullScreen(on) {
   try {
     if (on && !document.fullscreenElement) document.documentElement.requestFullscreen();
@@ -336,6 +395,7 @@ $("askyes").onclick = async () => {
 };
 $("stopbtn").onclick = async () => {
   $("stopbtn").disabled = true;
+  voiceMuted = true; pending = null; stopClip();              // stop pressed: silence at once
   try { await fetch("api/stop", { method: "POST" }); } catch (e) {}
   setTimeout(() => { $("stopbtn").disabled = false; }, 3000);
 };
@@ -346,7 +406,71 @@ $("clrbtn").onclick = () => ask("Clear the old session history?",
   "Clears the screen and starts this patient's reach history fresh. Old data is archived on the board, not deleted.",
   "Clear history", "api/clear");
 $("vbtn").onclick = () => setVoice(!voice.on);
-$("vtest").onclick = () => { if (!voice.on) setVoice(true); playClip("assets/voice/voice_test.m4a", true); };
+$("vtest").onclick = () => { if (!voice.on) setVoice(true); playClip("voice_test", true); };
+
+/* ---------------- Title Case for text that carries numbers and units ---------------- */
+const KEEP_LOWER = /^(cm|mm|m|s|ms|deg|kg|x|az[+-]?\d*|el[+-]?\d*)$/;
+function titleCase(text) {
+  return (text || "").replace(/[A-Za-z][A-Za-z'+\-]*/g, (w) => KEEP_LOWER.test(w) ? w : w[0].toUpperCase() + w.slice(1));
+}
+
+/* ---------------- Chinese line under the instruction (first match wins; no match = no Chinese line) ------- */
+const SIDE = { left: "左", right: "右" };
+const BACK = "请把手放回腿上";
+const ZH = [
+  [/^Getting ready/i, "准备中"],
+  [/^Ready for a new session/i, "准备开始新的训练"],
+  [/^Preview stopped/i, "预览已停止"],
+  [/^Preview - sit in the chair facing the arm/i, "预览：请面向机械臂坐在椅子上"],
+  [/^Turn the chair about (\d+) deg/i, (m) => `请把椅子转动约 ${m[1]} 度，正对机械臂`],
+  [/^Left shoulder (\d+) cm .* move about (\d+) cm closer/i, (m) => `左肩距机械臂底座 ${m[1]} 厘米，请靠近约 ${m[2]} 厘米`],
+  [/^Left shoulder (\d+) cm .* move about (\d+) cm back/i, (m) => `左肩距机械臂底座 ${m[1]} 厘米，请后退约 ${m[2]} 厘米`],
+  [/^Good position.*left shoulder (\d+) cm/i, (m) => `位置很好：正对机械臂，左肩距底座 ${m[1]} 厘米`],
+  [/^Good position/i, "位置很好"],
+  [/arm moves back to give you room/i, "双手放在腿上，机械臂后退为您留出空间"],
+  [/center pose to check the camera/i, "双手放在腿上，机械臂移到中间检查摄像头"],
+  [/so the camera can see both/i, "双手放在腿上并保持不动，让摄像头看到双手"],
+  [/^Hands in your lap for a moment/i, "请把双手在腿上放一会儿"],
+  [/^Please sit in the chair facing the arm/i, "请面向机械臂坐在椅子上，双手放在腿上"],
+  [/sit down in the chair/i, "请坐到椅子上，面向机械臂"],
+  [/chair back from the arm/i, "请把椅子稍微往后移"],
+  [/chair a little closer/i, "请把椅子稍微靠近机械臂"],
+  [/face the arm and keep still/i, "请面向机械臂，保持不动"],
+  [/^Please rest your (left|right) hand/i, (m) => `请把${SIDE[m[1].toLowerCase()]}手放在腿上，让摄像头能看到`],
+  [/^Reach your (left|right) hand out toward the gripper/i, (m) => `请把${SIDE[m[1].toLowerCase()]}手伸向夹爪，到舒适的距离并保持住`],
+  [/^Hold it still/i, "请保持不动一会儿"],
+  [/^Got it - (\d+) of (\d+)/i, (m) => `好的，第 ${m[1]} 次，共 ${m[2]} 次。${BACK}`],
+  [/then once more/i, `${BACK}，然后再做一次`],
+  [/can't see your hand yet/i, "还没看到您的手——请伸向夹爪并保持不动"],
+  [/^Let's try once more/i, "请再做一次——伸向夹爪并保持不动"],
+  [/^Put both hands in your lap/i, "请把双手放在腿上"],
+  [/^Preparing your targets/i, "正在为您准备目标……"],
+  [/don't touch the gripper yet/i, "请保持不动，先不要触碰夹爪"],
+  [/keep your hand away from the gripper/i, "请暂时让手远离夹爪"],
+  [/move your hand back to your lap/i, BACK],
+  [/^REACH and touch the gripper/i, "伸手，触碰夹爪！"],
+  [/^Great reach!/i, `伸得真好！${BACK}`],
+  [/^Well done! Hands back/i, `做得好！${BACK}`],
+  [/^Nice one/i, `很棒，您做得很好！${BACK}`],
+  [/^Good touch/i, `碰得好，继续保持！${BACK}`],
+  [/^Excellent!/i, `太棒了！${BACK}`],
+  [/^That's it - lovely/i, `就是这样，伸得很漂亮！${BACK}`],
+  [/^Three in a row/i, `连续三次，真棒！${BACK}`],
+  [/^Five in a row/i, `连续五次，太好了！${BACK}`],
+  [/^Ten in a row/i, `连续十次，非常出色！${BACK}`],
+  [/^You touched it/i, `碰到了！下次请背靠椅背。${BACK}`],
+  [/^Nice try/i, `不错的尝试。${BACK}`],
+  [/short rest - hands in your lap for (\d+) seconds/i, (m) => `休息一下，双手放在腿上 ${m[1]} 秒`],
+  [/^Session complete/i, "训练完成，做得好！"],
+  [/don't lean/i, "不要前倾——请坐直，用手臂去够"],
+  [/Relax your shoulder/i, "放松肩膀——伸手时不要耸肩"],
+  [/wrist in your lap/i, "请把手腕放在腿上"],
+  [/^Stopping|^Session stopped/i, "训练已停止"],
+];
+function zhFor(text) {
+  for (const [re, out] of ZH) { const m = (text || "").match(re); if (m) return typeof out === "function" ? out(m) : out; }
+  return "";
+}
 
 /* ---------------- one-line instruction: shrink to fit ---------------- */
 function fitInstr() {
@@ -378,12 +502,16 @@ function drawMap3d(now) {
   const path = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
   // reference shells: floor rings + one vertical arc, light
   g.lineWidth = 1; g.font = "500 11px Inter, -apple-system, sans-serif"; g.textAlign = "center";
+  let lastLab = null;                                  // ring labels never overlap: a crowded one moves down a line
   for (const r of [60, 100, 120]) {
     const ring = []; for (let a = -90; a <= 90; a += 5) ring.push(P(...dirv(a, 0, r)));
     g.strokeStyle = r === 100 ? "#d1d5db" : "#e5e7eb"; g.setLineDash(r === 100 ? [] : [3, 4]); path(ring); g.stroke();
     const arc = []; for (let e = 0; e <= 60; e += 5) arc.push(P(...dirv(0, e, r)));
     g.strokeStyle = "#eef0f3"; path(arc); g.stroke();
-    const [lx, ly] = P(...dirv(90, 0, r)); g.setLineDash([]); g.fillStyle = "#9ca3af"; g.fillText(r + "%", lx + 14, ly + 4);
+    let [lx, ly] = P(...dirv(90, 0, r)); lx += 14; ly += 4;
+    if (lastLab && Math.abs(lx - lastLab[0]) < 36 && Math.abs(ly - lastLab[1]) < 14) ly = lastLab[1] + 14;
+    lastLab = [lx, ly];
+    g.setLineDash([]); g.fillStyle = "#9ca3af"; g.fillText(r + "%", lx, ly);
   }
   g.setLineDash([]);
   // seated person at the shoulder origin
@@ -411,10 +539,17 @@ function drawMap3d(now) {
     if (!labelled.has(name)) {
       labelled.add(name);
       const [lx, ly] = P(...dirv(az, el, 138));
-      g.fillStyle = on ? "#111827" : "#6b7280"; g.font = (on ? "600 " : "500 ") + "12px Inter, -apple-system, sans-serif"; g.fillText(name, lx, ly);
+      g.fillStyle = on ? "#111827" : "#6b7280"; g.font = (on ? "600 " : "500 ") + "12px Inter, -apple-system, sans-serif"; g.fillText(titleCase(name), lx, ly);
     }
   }
-  if (!keys.length) { g.fillStyle = "#6b7280"; g.font = "500 14px Inter, -apple-system, sans-serif"; g.fillText("Directions appear once your reach is measured", W / 2, H / 2); }
+  if (!keys.length) {                                  // on a white panel, so no reference line runs through the text
+    const t1 = "Directions Appear Once Your Reach Is Measured", t2 = "测出伸手范围后显示各个方向";
+    g.font = "500 14px Inter, -apple-system, sans-serif";
+    const w = Math.max(g.measureText(t1).width, 200) + 24;
+    g.fillStyle = "rgba(255,255,255,.94)"; g.fillRect(W / 2 - w / 2, H / 2 - 22, w, 46);
+    g.fillStyle = "#6b7280"; g.fillText(t1, W / 2, H / 2 - 2);
+    g.font = '400 13px NotoSC, "PingFang SC", sans-serif'; g.fillText(t2, W / 2, H / 2 + 17);
+  }
   requestAnimationFrame(drawMap3d);
 }
 
@@ -425,6 +560,7 @@ function renderMove(s) {
   const st = s.move_stage || "", idx = STAGE[st];
   const el = [...document.querySelectorAll(".step")];
   el[2].firstChild.nodeValue = st === "missed" ? "Missed" : "Touched";
+  el[2].querySelector(".zh").textContent = st === "missed" ? "未触碰" : "已触碰";
   el.forEach((e, i) => {
     e.classList.toggle("done", idx != null && i < idx);
     e.classList.toggle("now", idx != null && i === idx);
@@ -438,7 +574,7 @@ function renderMoveLine(evs) {
   const text = ev ? friendly(ev.text) : "";
   const ml = $("moveline");
   if (text !== lastLine) {
-    ml.textContent = text; ml.className = "moveline" + (ev ? (/personal best|level up|unlocked/i.test(ev.text) ? " best" : " warnl") + " new" : "");
+    ml.textContent = titleCase(text); ml.className = "moveline" + (ev ? (/personal best|level up|unlocked/i.test(ev.text) ? " best" : " warnl") + " new" : "");
     lastLine = text;
   }
 }
@@ -474,16 +610,29 @@ function renderRdk(s) {
   $("cores").innerHTML = (r.cpu_pct_per_core || []).map(c => `<i style="height:${Math.max(1, Math.min(12, 12 * (c || 0) / 100))}px"></i>`).join("");
 }
 
-let lastInstr = null, lastEv = null, first = true;
+let lastInstr = null, lastEv = null, first = true, lastStatus = null, voiceMuted = false;
 async function tick() {
   try {
     const s = await (await fetch("state.json?" + Date.now(), { cache: "no-store" })).json();
     const instr = s.instruction || "";
+    /* Voice only during a session: silent in preview, silent after Stop, and after "Session complete" nothing
+       more until the next session starts. */
+    const st = s.status || "";
+    if (st !== lastStatus) {
+      if (st === "preview" || st === "done") pending = null;
+      if (st === "preview") stopClip();
+      if (st === "preview" || st === "starting") voiceMuted = false;
+      lastStatus = st;
+    }
+    const live = !voiceMuted && (st === "starting" || st === "running");
+    const inSession = live || (!voiceMuted && st === "done" && /session complete/i.test(instr));
     if (s.instr_id !== lastInstr) {
-      $("instr").textContent = instr;
+      $("instr").textContent = titleCase(instr);
       $("instr").classList.toggle("reach", /reach and touch/i.test(instr));
+      $("instrzh").textContent = zhFor(instr);
+      $("instrzh").classList.toggle("reach", /reach and touch/i.test(instr));
       fitInstr();
-      if (!first) { if (/reach and touch/i.test(instr)) chime("go"); say(instr, true); }
+      if (!first && inSession) { if (/reach and touch/i.test(instr)) chime("go"); say(instr, true); }
       lastInstr = s.instr_id;
     }
     if (s.rep !== lastRep) { repStart = Date.now() / 1000; lastRep = s.rep; }
@@ -492,7 +641,7 @@ async function tick() {
     if (s.lean_warning && s.warn_text) $("leanwarn").textContent = s.warn_text;
     const running = s.status === "running";
     $("stopbtn").hidden = !running; $("newbtn").disabled = running; $("clrbtn").disabled = running;
-    $("target").textContent = s.target ? "Target: " + dirName(s.target) + ", " + ((s.target.match(/^\d+%/) || [""])[0]) + " of your reach" : "";
+    $("target").textContent = s.target ? titleCase("Target: " + dirName(s.target) + ", " + ((s.target.match(/^\d+%/) || [""])[0]) + " of your reach") : "";
     $("rep").textContent = s.rep ?? 0;
     $("reps").textContent = "of " + (s.reps || dash);
     $("ring").setAttribute("stroke-dashoffset", String(339.3 * (1 - (s.reps ? Math.min(1, (s.rep || 0) / s.reps) : 0))));
@@ -507,11 +656,11 @@ async function tick() {
     renderMoveLine(evs);
     const top = evs.length ? evs[0].id : null;
     if (top !== lastEv) {
-      if (!first && top != null) {
+      if (!first && top != null && live) {
         const fresh = evs.filter(e => lastEv == null || e.id > lastEv).reverse();
         for (const e of fresh) {
           if (/personal best|level up|unlocked/i.test(e.text)) chime("best");
-          if (!/^touch!/i.test(e.text)) say(friendly(e.text, true), false);
+          if (!/^touch!|no touch|not counted/i.test(e.text)) say(friendly(e.text, true), false);   // the after-rep line already said it
         }
       }
       lastEv = top;
@@ -526,7 +675,7 @@ async function tick() {
 }
 if (document.fonts) document.fonts.ready.then(fitInstr);
 requestAnimationFrame(drawMap3d);
-setInterval(tick, 400); tick();
+setInterval(tick, 200); tick();   // 5 polls a second: speech starts within ~0.2 s of the prompt
 </script>
 </body>
 </html>

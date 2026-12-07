@@ -1,5 +1,100 @@
 [
  {
+  "key": "praise_great",
+  "pattern": "^Great reach!",
+  "text": "Great reach! Hands back to your lap."
+ },
+ {
+  "key": "praise_well",
+  "pattern": "^Well done! Hands back",
+  "text": "Well done! Hands back to your lap."
+ },
+ {
+  "key": "praise_nice",
+  "pattern": "^Nice one",
+  "text": "Nice one, you're doing great. Hands back to your lap."
+ },
+ {
+  "key": "praise_good",
+  "pattern": "^Good touch",
+  "text": "Good touch, keep it up! Hands back to your lap."
+ },
+ {
+  "key": "praise_excellent",
+  "pattern": "^Excellent!",
+  "text": "Excellent! Hands back to your lap."
+ },
+ {
+  "key": "praise_lovely",
+  "pattern": "^That's it - lovely",
+  "text": "That's it, lovely reach! Hands back to your lap."
+ },
+ {
+  "key": "streak_3",
+  "pattern": "^Three in a row",
+  "text": "Three in a row, brilliant! Hands back to your lap."
+ },
+ {
+  "key": "streak_5",
+  "pattern": "^Five in a row",
+  "text": "Five in a row, fantastic! Hands back to your lap."
+ },
+ {
+  "key": "streak_10",
+  "pattern": "^Ten in a row",
+  "text": "Ten in a row, amazing work! Hands back to your lap."
+ },
+ {
+  "key": "lean_touch",
+  "pattern": "^You touched it",
+  "text": "You touched it. Next time, keep your back against the chair. Hands back to your lap."
+ },
+ {
+  "key": "miss",
+  "pattern": "^Nice try",
+  "text": "Nice try. Hands back to your lap."
+ },
+ {
+  "key": "got_1",
+  "pattern": "^Got it - 1 of",
+  "text": "Got it, one of three. Hand back to your lap."
+ },
+ {
+  "key": "got_2",
+  "pattern": "^Got it - 2 of",
+  "text": "Got it, two of three. Hand back to your lap."
+ },
+ {
+  "key": "got_3",
+  "pattern": "^Got it - 3 of",
+  "text": "Got it, three of three. Hand back to your lap."
+ },
+ {
+  "key": "hold_it",
+  "pattern": "^Hold it still",
+  "text": "Hold it still for a moment."
+ },
+ {
+  "key": "reach_again",
+  "pattern": "then once more",
+  "text": "Hand back to your lap, then once more please."
+ },
+ {
+  "key": "try_again",
+  "pattern": "^Let's try once more",
+  "text": "Let's try once more. Reach out toward the gripper, and hold it still."
+ },
+ {
+  "key": "keep_still",
+  "pattern": "don't touch the gripper yet",
+  "text": "Keep still for a moment. Don't touch the gripper yet."
+ },
+ {
+  "key": "hand_away",
+  "pattern": "keep your hand away from the gripper",
+  "text": "Please keep your hand away from the gripper for a moment."
+ },
+ {
   "key": "reach_go",
   "pattern": "REACH and touch",
   "text": "Reach, and touch the gripper."
@@ -32,12 +127,12 @@
  {
   "key": "reach_measure",
   "pattern": "^Reach your",
-  "text": "Reach your hand toward the gripper, as far as is comfortable, then back to your lap."
+  "text": "Reach your hand out toward the gripper, to a comfortable distance, and hold it there."
  },
  {
   "key": "not_seen",
-  "pattern": "did not see the reach",
-  "text": "I did not see the reach. Please reach toward the gripper."
+  "pattern": "can't see your hand yet",
+  "text": "I can't see your hand yet. Reach out toward the gripper, and hold it still."
  },
  {
   "key": "face_arm",

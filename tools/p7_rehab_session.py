@@ -36,6 +36,7 @@ import mq_replay  # noqa: E402
 AT_CENTER_DEG = 2.0            # start pose counts as "at center" within this on every joint
 import hand_init  # noqa: E402
 import hand_rest  # noqa: E402
+import praise  # noqa: E402
 import json  # noqa: E402
 from p7_first_motion import (estop, load_p7_cfg, log, preflight, read_state, record_stop,  # noqa: E402
                              require_not_moved, to_idle)
@@ -108,12 +109,14 @@ def efforts_window(s, seconds: float):
 def touch_detector(s, tries: int = 3):
     """Settle, record the resting efforts, build the pose-specific axial touch detector.
     A disturbed baseline (someone touching while it is measured) is re-taken; the threshold is capped anyway."""
-    log.info(">>> Keep still, don't touch yet (measuring, 3 s)")
+    log.info(">>> Keep still for a moment - don't touch the gripper yet")
     for k in range(tries):
         det = AxialTouchDetector(efforts_window(s, BASELINE_S), s.status().q_meas)
         if not det.disturbed:
             return det
         log.warning("resting signal disturbed (touching?) - measuring again")
+        if k == 0:
+            log.info(">>> Please keep your hand away from the gripper for a moment")
     return det
 
 
@@ -156,9 +159,12 @@ def move_to(s, w, target, lim, name: str) -> bool:
             return False
         gap = path_body_gap(start, target, b)
         t_wait = time.monotonic() + PATH_CLEAR_WAIT_S
+        asked = False
         while gap < BODY_MARGIN_M and time.monotonic() < t_wait:     # e.g. the hand still near the gripper
-            log.info(">>> Please move your hand back to your lap (path %.0f mm from you, need %.0f)",
-                     1000 * gap, 1000 * BODY_MARGIN_M)
+            if not asked:
+                log.info(">>> Please move your hand back to your lap")
+                asked = True
+            log.info("waiting: path %.0f mm from the body, need %.0f", 1000 * gap, 1000 * BODY_MARGIN_M)
             time.sleep(0.5)
             b = w.body() or b
             gap = path_body_gap(start, target, b)
@@ -704,6 +710,7 @@ def run(c, a, p7, lim, dry: bool):
         if not c.acquire_control(lease_ms=15000, renew_period_s=5.0):
             raise SystemExit("could not acquire control")
         hits = 0
+        cheer = praise.Praise()
         with open(path, "w", newline="") as f:
             wr = csv.writer(f)
             wr.writerow(["rep", "target", "result", "reaction_s", "peak_x_threshold", "trunk_shift_cm", "agent"])
@@ -778,7 +785,8 @@ def run(c, a, p7, lim, dry: bool):
                         shift = hand_rest.trunk_shift(w.history(), trunk0, t_cue) if trunk0 is not None else float("nan")
                         hits += hit
                         live.set(move_stage="touched" if hit else "missed", move_t=time.time())
-                        log.info(">>> Keep your wrist in your lap")       # hand back down before the arm moves
+                        gate = agent.gate if agent else 0.05
+                        log.info(">>> %s", cheer.after_rep(hit, praise.is_clean(hit, shift, gate)))   # + hand back down
                         cloud_cmp = cloud_palm_quality(bm, a, t_cue, react if hit else None)
                         if cloud_cmp:
                             log.info("rep %d palm from depth cloud (BPU): smoothness %s, %s speed peaks, peak %s m/s",

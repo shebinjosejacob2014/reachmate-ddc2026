@@ -16,14 +16,36 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "live_assets", "v
 
 # (key, regex matched against the instruction/event text, spoken text). Order matters: first match wins.
 PHRASES = [
+    # after each rep (praise.py) - first, so they win over the broader patterns below
+    ("praise_great", r"^Great reach!", "Great reach! Hands back to your lap."),
+    ("praise_well", r"^Well done! Hands back", "Well done! Hands back to your lap."),
+    ("praise_nice", r"^Nice one", "Nice one, you're doing great. Hands back to your lap."),
+    ("praise_good", r"^Good touch", "Good touch, keep it up! Hands back to your lap."),
+    ("praise_excellent", r"^Excellent!", "Excellent! Hands back to your lap."),
+    ("praise_lovely", r"^That's it - lovely", "That's it, lovely reach! Hands back to your lap."),
+    ("streak_3", r"^Three in a row", "Three in a row, brilliant! Hands back to your lap."),
+    ("streak_5", r"^Five in a row", "Five in a row, fantastic! Hands back to your lap."),
+    ("streak_10", r"^Ten in a row", "Ten in a row, amazing work! Hands back to your lap."),
+    ("lean_touch", r"^You touched it", "You touched it. Next time, keep your back against the chair. Hands back to your lap."),
+    ("miss", r"^Nice try", "Nice try. Hands back to your lap."),
+    # reach measurement (hand_init.camera_reach)
+    ("got_1", r"^Got it - 1 of", "Got it, one of three. Hand back to your lap."),
+    ("got_2", r"^Got it - 2 of", "Got it, two of three. Hand back to your lap."),
+    ("got_3", r"^Got it - 3 of", "Got it, three of three. Hand back to your lap."),
+    ("hold_it", r"^Hold it still", "Hold it still for a moment."),
+    ("reach_again", r"then once more", "Hand back to your lap, then once more please."),
+    ("try_again", r"^Let's try once more", "Let's try once more. Reach out toward the gripper, and hold it still."),
+    # before the touch cue
+    ("keep_still", r"don't touch the gripper yet", "Keep still for a moment. Don't touch the gripper yet."),
+    ("hand_away", r"keep your hand away from the gripper", "Please keep your hand away from the gripper for a moment."),
     ("reach_go", r"REACH and touch", "Reach, and touch the gripper."),
     ("wrist_lap", r"wrist in your lap", "Good. Keep your wrist in your lap."),
     ("hands_back_room", r"arm moves back to give you room", "Hands in your lap. The arm moves back to give you room."),
     ("hands_center", r"center pose to check the camera", "Hands in your lap. The arm moves to its center to check the camera."),
     ("hands_visible", r"so the camera can see both", "Hands in your lap, and keep them still, so the camera can see both."),
     ("hands_moment", r"Hands in your lap for a moment", "Hands in your lap for a moment."),
-    ("reach_measure", r"^Reach your", "Reach your hand toward the gripper, as far as is comfortable, then back to your lap."),
-    ("not_seen", r"did not see the reach", "I did not see the reach. Please reach toward the gripper."),
+    ("reach_measure", r"^Reach your", "Reach your hand out toward the gripper, to a comfortable distance, and hold it there."),
+    ("not_seen", r"can't see your hand yet", "I can't see your hand yet. Reach out toward the gripper, and hold it still."),
     ("face_arm", r"face the arm and keep still", "Please face the arm, and keep still for a moment."),
     ("hand_back", r"move your hand back", "Please move your hand back to your lap."),
     ("rest_hand", r"Please rest your", "Please rest your hand on your lap, where the camera can see it."),

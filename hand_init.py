@@ -406,7 +406,7 @@ def workspace_targets(S, H, l_sho, r_sho, body_rest, seeds, ranges, lim, log, n:
 # Camera-measured reach (default initialisation): the arm does not move; the patient reaches forward a few
 # times; the camera takes the furthest palm position. Never blocks: falls back to a standard estimate.
 REACH_TRIALS = 3
-REACH_WINDOW_S = 8.0
+REACH_WINDOW_S = 15.0          # time to reach out and hold, per attempt
 REACH_EXTRA_TRIES = 2
 HAND_SEEN_WAIT_S = 20.0        # wait this long for the hand to become visible (does not use up reach attempts)
 REACH_MOVE_M = 0.15            # palm must leave its resting spot by this much to count as a reach
@@ -414,6 +414,12 @@ MIN_ELEV_DEG = -35.0           # palm not far below the shoulder (a hand on the 
 REACH_SANE_M = (0.30, 0.70)    # shoulder-to-palm distance accepted as a measured reach
 FALLBACK_REACH_M = 0.45        # typical comfortable forward reach from the shoulder (adult, seated)
 MIN_FORWARD_M = 0.15
+HOLD_S = 0.8                   # the palm must stay out and still this long to count ("palm detected")
+HOLD_STILL_M = 0.04            # ...80 % of readings within this radius of the median (keypoint jitter ~1-2 cm)
+HOLD_MIN_SAMPLES = 4
+HOLD_MAX_GAP_S = 0.35          # no hole in the readings longer than this inside the hold window
+HOLD_NUDGE_S = 4.0             # hand out but not still this long -> "hold it still"
+BACK_WAIT_S = 8.0              # after a counted reach, wait up to this long for the hand to come back
 
 
 def _palm(p, side):
@@ -422,13 +428,63 @@ def _palm(p, side):
     return w + HAND_EXT_M * d / max(np.linalg.norm(d), 1e-6)
 
 
-def camera_reach(w, side: str, log, trials: int = REACH_TRIALS):
-    """(shoulder S, reach point H, measured: bool). A reach counts only when the palm has left its resting spot
-    by REACH_MOVE_M and is not far below the shoulder; furthest palm per reach, median over reaches."""
+def held_palm(samples, hold_s: float = HOLD_S, still_m: float = HOLD_STILL_M):
+    """samples: [(t, palm, shoulder)] of palm readings that were out (reaching), oldest first.
+    -> (palm, shoulder) medians if the newest hold_s of readings is continuous and still, else None."""
+    if not samples:
+        return None
+    t_end = samples[-1][0]
+    win = [x for x in samples if x[0] >= t_end - hold_s]
+    if len(win) < HOLD_MIN_SAMPLES or t_end - win[0][0] < 0.8 * hold_s:
+        return None
+    if any(b[0] - a[0] > HOLD_MAX_GAP_S for a, b in zip(win, win[1:])):
+        return None
+    palms = np.array([x[1] for x in win])
+    med = np.median(palms, axis=0)
+    if np.percentile(np.linalg.norm(palms - med, axis=1), 80) > still_m:   # robust to single jittery readings
+        return None
+    return med, np.median(np.array([x[2] for x in win]), axis=0)
+
+
+def _reach_sample(p, side, rest_palm):
+    """(palm, shoulder) if this reading shows the palm out in front (a reach), else None."""
     wk, ek, sk = f"{side}_wrist", f"{side}_elbow", f"{side}_sho"
+    if not all(k in p for k in (wk, ek, sk)):
+        return None
+    if not (FOREARM_M[0] <= np.linalg.norm(p[wk] - p[ek]) <= FOREARM_M[1]):
+        return None
+    palm = _palm(p, side)
+    v = palm - p[sk]
+    fwd = float(np.linalg.norm(v[:2]))
+    elev = float(np.degrees(np.arctan2(v[2], max(fwd, 1e-6))))
+    if np.linalg.norm(palm - rest_palm) >= REACH_MOVE_M and fwd >= MIN_FORWARD_M and elev >= MIN_ELEV_DEG:
+        return palm, p[sk]
+    return None
+
+
+def _wait_hand_back(w, side, rest_palm, timeout_s: float = BACK_WAIT_S) -> None:
+    """Return once the palm is back near its resting spot for 0.5 s (or after timeout_s)."""
+    wk, ek = f"{side}_wrist", f"{side}_elbow"
+    t_end, t_in = time.monotonic() + timeout_s, None
+    while time.monotonic() < t_end:
+        time.sleep(0.1)
+        recent = [_palm(p, side) for t, p in w.history() if t >= time.monotonic() - 0.3 and wk in p and ek in p]
+        if recent and np.linalg.norm(np.median(recent, axis=0) - rest_palm) < REACH_MOVE_M:
+            t_in = t_in or time.monotonic()
+            if time.monotonic() - t_in >= 0.5:
+                return
+        else:
+            t_in = None
+
+
+def camera_reach(w, side: str, log, trials: int = REACH_TRIALS):
+    """(shoulder S, reach point H, measured: bool). The patient reaches out to a comfortable distance and holds;
+    a reach is counted only once the palm is seen out in front and held still (held_palm), and the count is
+    announced only then. Median over the counted reaches."""
+    wk, ek = f"{side}_wrist", f"{side}_elbow"
     side_name = "left" if side == "l" else "right"
     points, shoulders = [], []
-    attempts, waited = 0, 0.0
+    attempts, waited, rest_palm = 0, 0.0, None
     while len(points) < trials and attempts < trials + REACH_EXTRA_TRIES:
         attempts += 1
         now = time.monotonic()
@@ -444,39 +500,47 @@ def camera_reach(w, side: str, log, trials: int = REACH_TRIALS):
             time.sleep(1.0)
             continue
         waited = 0.0
-        rest_palm = np.median(rest, axis=0)
-        log.info(">>> Reach your %s hand toward the gripper as far as is comfortable, then back to your lap (%d/%d)",
-                 side_name, len(points) + 1, trials)
-        t0, last_out, best = time.monotonic(), None, []
-        while time.monotonic() - t0 < REACH_WINDOW_S:
-            time.sleep(0.2)
+        if rest_palm is None:                          # the lap position, taken once: later attempts may start
+            rest_palm = np.median(rest, axis=0)        # while the hand is still on its way back
+        log.info(">>> Reach your %s hand out toward the gripper, to a comfortable distance, and hold it there",
+                 side_name)
+        t0, out, got, t_first_out, nudged, seen_upto = time.monotonic(), [], None, None, False, 0.0
+        while time.monotonic() - t0 < REACH_WINDOW_S and got is None:
+            time.sleep(0.1)
             for t, p in w.history():
-                if t < t0 or not all(k in p for k in (wk, ek, sk)):
+                if t < t0 or t <= seen_upto:
                     continue
-                if not (FOREARM_M[0] <= np.linalg.norm(p[wk] - p[ek]) <= FOREARM_M[1]):
+                seen_upto = t
+                smp = _reach_sample(p, side, rest_palm)
+                if smp is None:                        # one bad reading is skipped; held_palm rejects real gaps
                     continue
-                palm = _palm(p, side)
-                v = palm - p[sk]
-                fwd = float(np.linalg.norm(v[:2]))
-                elev = float(np.degrees(np.arctan2(v[2], max(fwd, 1e-6))))
-                if np.linalg.norm(palm - rest_palm) >= REACH_MOVE_M and fwd >= MIN_FORWARD_M and elev >= MIN_ELEV_DEG:
-                    best.append((fwd, palm, p[sk]))
-                    last_out = max(last_out or t, t)
-            if last_out is not None and time.monotonic() - last_out > 1.0:     # reached, then came back
-                break
-        if not best:
-            log.info(">>> I did not see the reach - please reach toward the gripper")
+                out.append((t, smp[0], smp[1]))
+                t_first_out = t_first_out or t
+            got = held_palm(out)
+            if got is None and t_first_out is not None and not nudged and \
+                    time.monotonic() - t_first_out > HOLD_NUDGE_S:
+                log.info(">>> Hold it still for a moment")
+                nudged = True
+        if got is None:
+            if t_first_out is None:
+                log.info(">>> I can't see your hand yet - reach out toward the gripper and hold it still")
+            else:                                      # seen out, but never held still long enough
+                log.info(">>> Let's try once more - reach out toward the gripper and hold it still")
             continue
-        best.sort(key=lambda x: -x[0])
-        top = best[:5]
-        reach = float(np.median([np.linalg.norm(b[1] - b[2]) for b in top]))
+        palm, sho = got
+        reach = float(np.linalg.norm(palm - sho))
         if not (REACH_SANE_M[0] <= reach <= REACH_SANE_M[1]):
             log.warning("reach %.0f cm is outside %d-%d cm - not used", 100 * reach, 100 * REACH_SANE_M[0],
                         100 * REACH_SANE_M[1])
+            log.info(">>> Hand back to your lap, then once more please")
+            _wait_hand_back(w, side, rest_palm)
             continue
-        points.append(np.median([b[1] for b in top], axis=0))
-        shoulders.append(np.median([b[2] for b in top], axis=0))
+        points.append(palm)
+        shoulders.append(sho)
+        log.info(">>> Got it - %d of %d. Hand back to your lap", len(points), trials)
         log.info("reach %d: %.0f cm from the shoulder", len(points), 100 * reach)
+        if len(points) < trials:
+            _wait_hand_back(w, side, rest_palm)
     if points:
         S, H = np.median(shoulders, axis=0), np.median(points, axis=0)
         spread = max(np.linalg.norm(p - H) for p in points)

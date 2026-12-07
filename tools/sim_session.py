@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hand_rest  # noqa: E402
+import praise  # noqa: E402
 import p7_rehab_session as sess  # noqa: E402
 from p7_first_motion import load_p7_cfg  # noqa: E402
 from p7_random_motion import segment_limits  # noqa: E402
@@ -41,7 +42,7 @@ class Patient:
         self.rest_l = {"l_elbow": [0.0, y - 0.10, -0.02], "l_wrist": [0.02, y - 0.30, -0.05]}
         d = np.array([-0.06, -0.99, 0.12]) / np.linalg.norm([-0.06, -0.99, 0.12])
         sho = np.array(self.base["l_sho"])
-        self.out_l = {"l_elbow": list(sho + 0.25 * d), "l_wrist": list(sho + (reach - 0.09) * d)}
+        self.out_l = {"l_elbow": list(sho + 0.15 * d), "l_wrist": list(sho + (reach - 0.09) * d)}
         self.state = "rest"
         self.rng = np.random.default_rng(0)
 
@@ -118,9 +119,10 @@ class Narrator:
     def _drive(self, msg: str):
         if "Hold your" in msg and "hand out" in msg:
             self.p.state = "out"
-        elif "Reach your" in msg:                 # camera-measured reach: out for 2 s, then back
+        elif "Reach your" in msg:                 # camera-measured reach: out and hold until counted
             threading.Timer(self.react_s, lambda: setattr(self.p, "state", "out")).start()
-            threading.Timer(self.react_s + 2.0, lambda: setattr(self.p, "state", "rest")).start()
+        elif ">>> Got it -" in msg or "then once more" in msg or "can't see your hand" in msg or "try once more" in msg:
+            self.p.state = "rest"
         elif "TOUCH the gripper" in msg or "REACH and touch" in msg:
             self.events["touch_prompts"] += 1
             if self.can_reach():
@@ -201,6 +203,7 @@ def main():
                       ", ".join(f"{d} {[int(100 * f) for f in lv]}" for d, lv in agent.levels.items()),
                       sorted(agent.locked))
             hits = 0
+            cheer = praise.Praise()
             for rep in range(1, a.reps + 1):
                 opt, phase, why = agent.next()
                 narr.current, narr.rep_i = opt, rep
@@ -218,6 +221,7 @@ def main():
                 hit, react, peak = sess.wait_touch(s, det, 10.0)
                 hits += hit
                 lean = 0.07 if rep % 7 == 0 else 0.015          # leans now and then
+                narr.info(">>> %s", cheer.after_rep(hit, praise.is_clean(hit, lean, agent.gate)))   # gate before update
                 evs = agent.update(opt, phase, hit, react, lean)
                 narr.info("rep %d: %s (peak %.1fx)%s", rep, "TOUCH" if hit else "no touch", peak,
                           "".join(f" | EVENT: {e}" for e in evs))
