@@ -36,26 +36,55 @@ distances, left/right and up/down – with the difficulty adapted every repetiti
 
 ## 2. How it works – perception → decision → execution
 
-```
- Orbbec Gemini 336L (RGB + depth, 30 fps)
-        │
-        ▼
- RDK S100P ─ BPU ─ YOLO11n-pose (17 keypoints)  ─┐
-          │      └ YOLO11n-seg (person mask)    ─┼─► depth fusion ─► 3D body (keypoints + body point cloud)
-          │                                       │
-          ├ CPU ─ calibration self-check (ArUco tag on the gripper vs arm kinematics)
-          ├ CPU ─ seat check · camera-measured reach · 3D target search (6 cores in parallel)
-          ├ CPU ─ adaptive coach (Bayesian reach model per direction) · movement-quality analysis
-          ├ CPU ─ 50 Hz jerk-limited servo streaming · safety guards · touch detection from joint efforts
-          ├ web ─ live screen + coach voice (served by the board)
-          └ MCP ─ ReachMate MCP server: a therapist's AI assistant reads results / stops a session
-        │
-        ▼
- AIRBOT P7 arm (gRPC SDK arm_p7_sdk 1.2.8) – gripper presented facing the patient
+### Dataflow on the RDK S100P
+Everything below runs on the board; no cloud. (Rendered by GitHub from the text below.)
+
+```mermaid
+flowchart LR
+  CAM["Orbbec Gemini 336L<br/>RGB 1280x720 + aligned depth, 30 fps"] --> PRE["CPU: decode, resize,<br/>NV12 for the BPU"]
+  PRE --> POSE["BPU: YOLO11n-pose<br/>17 keypoints, ~5 ms"]
+  PRE --> SEG["BPU: YOLO11n-seg<br/>person mask, ~10 ms"]
+  CAL[("camera-to-arm<br/>calibration")] --> K3D
+  CAM -- depth --> K3D["3D keypoints<br/>in the robot frame"]
+  POSE --> K3D
+  SEG --> CLOUD["3D body cloud<br/>~3000 points, arm removed, ~14 ms"]
+  CAM -- depth --> CLOUD
+  K3D --> WATCH["Session watcher<br/>seat, hands at rest,<br/>trunk lean, shoulder hike"]
+  K3D --> REACH["Reach measurement<br/>hold, then count"]
+  CLOUD --> MON["Body monitor<br/>closest body to the arm"]
+  REACH --> TGT["3D target search, 6 cores<br/>IK, joint margins, self-collision,<br/>body keep-out, smooth route"]
+  TGT --> CORE["Adaptive coach<br/>Bayesian reach model per direction"]
+  WATCH --> CORE
+  CORE --> MOT["50 Hz jerk-limited<br/>servo stream + guards"]
+  MON --> MOT
+  WATCH --> MOT
+  MOT --> ARM["AIRBOT P7 arm<br/>gRPC"]
+  ARM -- joint efforts --> TOUCH["Touch detector"]
+  TOUCH --> CORE
+  CORE --> LIVE["Live state"]
+  WATCH --> LIVE
+  LIVE --> WEB["Live screen + voice<br/>English and Chinese"]
+  LIVE --> MCP["MCP server<br/>for AI assistants"]
 ```
 
+### What the board actually sees (captured live on the RDK S100P, 2026-12-07)
+One camera frame of a seated person holding the left hand out, processed on the board by
+`tools/make_readme_figures.py` (the arm is not moved; its joint angles are read). Numbers in `docs/images/figures.json`.
+
+![Camera frame with the BPU person mask, pose skeleton and 3D body cloud](docs/images/perception_rdk.jpg)
+*BPU pose (5.0 ms) and person segmentation (9.8 ms); the 3D body cloud (3000 points, 14 ms on the CPU) is projected
+back onto the image and coloured by its distance to the arm (green: more than 20 cm).*
+
+![The patient's body as a 3D point cloud in the robot base frame, with the arm from its joint angles](docs/images/body_cloud_3d.png)
+*The same frame in 3D, in the robot's coordinates: body cloud, pose keypoints, the arm from its measured joint angles
+and the camera. The closest body surface was 334 mm from the gripper. This 3D picture is what the safety checks and
+the target search work with.*
+
+![Aligned depth image with the person outline from the BPU](docs/images/depth_view.jpg)
+*Aligned depth from the Gemini 336L (0.7–4.0 m) with the BPU person outline.*
+
 ### What the RDK S100P does
-- **BPU:** runs body pose and person segmentation on every camera frame (2.6 ms each).
+- **BPU:** runs body pose and person segmentation on every camera frame (2.6 ms each in the benchmark; 5–10 ms including pre- and post-processing in the capture above).
 - **CPU (6 × Cortex-A78AE):** depth fusion into a 3D body, calibration check, target search in parallel on all
   cores, the adaptive coach, movement analysis, 50 Hz arm streaming and all safety checks.
 - **Web server:** the live screen (camera with skeleton and target, 3D reach map, current move, movement quality,
@@ -268,6 +297,7 @@ Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
 | `person_seg.py`, `body_cloud.py`, `body_monitor.py`, `rdk_load.py` | BPU segmentation, 3D body cloud, load monitor |
 | `tools/live_server.py`, `tools/live_page.html`, `live_state.py` | live screen |
 | `tools/mcp_server.py`, `tools/reach_mcp_data.py` | MCP server for AI assistants (read results, safe stop) |
+| `tools/make_readme_figures.py` | the live captures in `docs/images/` (perception, 3D body cloud, depth) |
 | `tools/verify_pose_official.py` | side-by-side check of `pose.py` against the official S100 YOLO11-pose sample |
 | `tests/` | 247 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
 
