@@ -422,5 +422,5 @@ Detailed entries, how the team guided the AI and the mistakes we made: `ai_dev_l
 ---
 
 ## Links
-- Demo video (RedNote, #DDC2026 #DiguaRobot #SweetPotatoRobot #地瓜机器人): _[link]_
+- Demo video (RedNote, #DDC2026 #DiguaRobot #SweetPotatoRobot #地瓜机器人): [Watch on RedNote](https://www.rednote.com/discovery/item/6b1629e7000000000a03a721?source=webshare&xhsshare=pc_web&xsec_token=YBdLrzxyCsgvXEjO0BKOjs9t29uiUxZ8hlgi3H_Dp81tM=&xsec_source=pc_share)
 - Benchmark report: `reports/RDK_vs_other_SBCs.md` · research: `reports/`, `research_notes/`

@@ -400,5 +400,5 @@ python tools/bench_compute.py                    # 板端基准测试
 ---
 
 ## 链接
-- 演示视频（小红书，#DDC2026 #DiguaRobot #SweetPotatoRobot #地瓜机器人）：_[链接]_
+- 演示视频（小红书，#DDC2026 #DiguaRobot #SweetPotatoRobot #地瓜机器人）：[在小红书观看](https://www.rednote.com/discovery/item/6b1629e7000000000a03a721?source=webshare&xhsshare=pc_web&xsec_token=YBdLrzxyCsgvXEjO0BKOjs9t29uiUxZ8hlgi3H_Dp81tM=&xsec_source=pc_share)
 - 基准测试报告：`reports/RDK_vs_other_SBCs.md` · 研究资料：`reports/`、`research_notes/`
