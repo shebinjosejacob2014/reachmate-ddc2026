@@ -68,7 +68,9 @@ distances, left/right and up/down – with the difficulty adapted every repetiti
 
 The pose pipeline follows D-Robotics' official S100 sample *Ultralytics YOLO11 pose on hbm_runtime*
 ([RDK S docs](https://developer.d-robotics.cc/rdk_s_doc/Algorithm_Application/Python_Sample/Ultralytics_YOLO11_Pose)),
-found and checked with the official RDK Docs MCP / hackathon CLI.
+found and checked with the official RDK Docs MCP. `tools/verify_pose_official.py` runs that official sample and our
+`pose.py` side by side on the board: identical keypoints (0.000 px difference) on the official test image and on
+our camera frame.
 
 ### A session, step by step
 1. **Preflight** – arm state, joint margins, brake creep; refuses (never e-stops) if anything is off.
@@ -256,6 +258,7 @@ Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
 | `person_seg.py`, `body_cloud.py`, `body_monitor.py`, `rdk_load.py` | BPU segmentation, 3D body cloud, load monitor |
 | `tools/live_server.py`, `tools/live_page.html`, `live_state.py` | live screen |
 | `tools/mcp_server.py`, `tools/reach_mcp_data.py` | MCP server for AI assistants (read results, safe stop) |
+| `tools/verify_pose_official.py` | side-by-side check of `pose.py` against the official S100 YOLO11-pose sample |
 | `tests/` | 238 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
 
 ---
@@ -275,6 +278,10 @@ repository show each step):
 | Calibration you can trust | ICP + tag fit, start self-check | silent 11 cm error found early → combined fit + automatic check | knocks detected twice, recalibrated to 0.5 mm |
 | Day-3 restart must be safe | morning checklist: copy calibration, brake-creep check, camera check | creep 4.7° on J4 → gravity-comp reset with the wrist held; a frame comparison showed the camera stand raised ≈ 7 cm → recalibration | tag check 1.2 mm live, 3/3 touches |
 | Therapists should query results with AI | MCP server over the existing session logs; read-only + safe stop, no start | MCP SDK 2.x renamed its server class and its anyio plugin broke the board's pytest → ported, plugin disabled in `pytest.ini`; board offline → wheels copied from the laptop | real MCP handshake over SSH: 5 tools listed, live status, sessions and reach history returned from the board |
+| Code must match the vendor's reference | RDK Docs MCP: search and read the official S100 YOLO11 pose and seg samples; compare with `pose.py` / `person_seg.py`; run both side by side | found the official sample passes its score threshold as NMS IoU while its docs say 0.7; we keep 0.7 and checked both variants | 0.000 px keypoint difference, same detections, on 2 images on the board |
+
+**Day 3:** adopted the official hackathon CLI and RDK Docs MCP; used them to verify the pose pipeline against
+D-Robotics' official sample and to check the submission rules.
 
 Detailed entries: `ai_dev_log/EVENT_LOG.md`. How AI took part at each stage: `ai_dev_log/README.md`.
 

@@ -142,3 +142,27 @@ But an AI agent must never be able to start the arm next to a patient.
 status, recent sessions and the reach history from the board. Also used the official hackathon CLI and RDK Docs
 MCP (both installed and self-checked) to confirm that our pose pipeline matches D-Robotics' official
 YOLO11-pose sample for the S100. `tools/mcp_server.py`, `tools/reach_mcp_data.py`, `tests/test_mcp_server.py`.
+
+---
+
+## 2026-12-07 · Pose and segmentation code checked against the official RDK samples
+
+**Problem.** Every perception number in this project rests on `pose.py` and `person_seg.py`. A subtle mistake in
+preprocessing or decoding (resize mode, NV12 layout, thresholds) would quietly shift every keypoint.
+
+**How AI helped.** Used the official RDK Docs MCP (`search_docs`, `get_page`) to find the S100 reference pages
+for YOLO11 pose and YOLO11 segmentation, then compared them with our code line by line:
+- Same model files.
+- Same letterbox resize and split Y/UV NV12 input.
+- Same DFL box and keypoint decoding, same mask decoding (threshold 0.5) with morphology.
+
+Then ran the official sample class and our `PoseEstimator` side by side on the board
+(`tools/verify_pose_official.py`).
+
+**Manual check / correction.** The official sample code sets its NMS IoU threshold to the *score* threshold
+(0.25), while its documentation says 0.7. We keep 0.7 (as documented) and ran both variants: on these images they
+give the same detections. Our score threshold is 0.4 instead of the sample's 0.25 (fewer false people in a busy
+venue); the comparison used the same thresholds for both.
+
+**Result / evidence.** Identical keypoints, 0.000 px maximum difference, with the same number of people:
+4 on the official test image and 1 on our 12-07 camera frame. Segmentation was checked at code level only.
