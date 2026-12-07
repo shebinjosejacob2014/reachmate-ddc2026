@@ -70,6 +70,30 @@ distances, left/right and up/down – with the difficulty adapted every repetiti
 
 ---
 
+### Why reach-and-touch training helps stroke recovery – and why ReachMate is worth building
+Recovering a weak arm after a stroke is motor learning: the brain relearns a movement by practising it many times,
+on tasks that are meaningful and hard enough. Reaching to touch a real object is exactly such a task – it is the
+core of everyday actions like taking a cup, pressing a button or opening a door. The evidence, from our clinical
+review (`reports/Clinical robotic reach training.md`, sources linked there):
+
+| What the research shows | What ReachMate does about it |
+|---|---|
+| **Robot-assisted arm training helps.** Cochrane 2018 (45 trials, 1,619 people): better arm function (SMD 0.35), arm strength (0.46) and daily activities (0.31), with adverse events rare | Brings robot-presented reaching practice to a low-cost arm and an on-board computer |
+| **Patients get too few repetitions.** Usual therapy gives about **32 arm repetitions** per session; structured programmes reach **289–322 per session** with good tolerance and 97 % attendance | A tireless coach: one reach-and-touch cycle takes seconds, so hundreds of repetitions per session are possible without a therapist at every rep |
+| **More repetitions alone are not enough.** In the Lang dose-response trial, simply more reps did not give more recovery; difficulty must keep pace with the patient | A Bayesian reach model per direction keeps every target at the patient's **~80 % success point** – the rate rehab devices aim for (ReHapticKnob ~70 %, ROBiGAME 75 %, FINGER ~80 %) |
+| **Compensation must be discouraged.** Trunk restraint, including **auditory** cues, has a moderate effect on arm impairment; an auditory trunk signal matched a physical stabiliser in a pilot RCT | A spoken "sit back" / "relax your shoulder" cue in real time, and a touch with trunk lean **does not count** |
+| **Feedback on every attempt helps learning** (trends favour knowledge of results/performance and auditory feedback) | Every touch is detected from the arm's joint efforts and answered at once – praise for a clean touch, a hint after a lean, "nice try" after a miss |
+| **Progress must be measured fairly** – adaptive targets change every session, so trends need identical re-test targets | The session ends with a re-test on exactly the baseline targets, plus movement-quality measures (smoothness, corrections, elbow extension, trunk lean) for the therapist |
+| **Therapists are scarce:** about 3.6 rehabilitation therapists per 100,000 people in China (2024) | One therapist can supervise the session from the live screen or ask the board through an AI assistant, instead of counting every rep by eye |
+
+**Why a real touch, not a screen.** A physical target in 3D space trains real reaching – distance, direction and
+height – and the touch gives an exact end of the movement, so reaction time and movement time are measured
+precisely. The arm can put the target anywhere around the patient, tailored to that patient's measured reach.
+
+**What we do not claim.** The trials show gains in arm impairment; gains in daily-life function are not proven
+(in RATULS the robot group did not beat enhanced therapy at the same dose). ReachMate is designed as a **dose
+amplifier next to therapist-led care**, not a replacement, and it is a prototype, not a medical device.
+
 ### Our idea
 A robot arm is a patient, tireless assistant for exactly this task: it can hold a target anywhere in 3D, wait,
 and move it a little further the moment the patient is ready. The depth camera watches the whole body, so the coach
