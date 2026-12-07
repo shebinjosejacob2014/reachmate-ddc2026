@@ -129,7 +129,7 @@ flowchart LR
   TOUCH --> CORE
   CORE --> LIVE["Live state"]
   WATCH --> LIVE
-  LIVE --> WEB["Live screen + voice<br/>English and Chinese"]
+  LIVE --> WEB["Live screen: English and Chinese text<br/>English voice"]
   LIVE --> MCP["MCP server<br/>for AI assistants"]
 ```
 
@@ -387,7 +387,7 @@ Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
 | `reachmate/coach/` | reach measurement (`hand_init.py`), personalised 3D targets, Bayesian reach model, adaptive core, movement quality, spoken praise |
 | `reachmate/live/` | live-screen state, on-board load monitor, voice commands |
 | `tools/p7_rehab_session.py`, `tools/run_session.sh` | the session (preflight → calibration check → seat → reach → targets → adaptive reps → report) |
-| `tools/live_server.py`, `tools/live_page.html`, `tools/live_preview.py` | live screen (English + Chinese, recorded voice) and the between-sessions preview |
+| `tools/live_server.py`, `tools/live_page.html`, `tools/live_preview.py` | live screen (English and Chinese text, recorded English voice) and the between-sessions preview |
 | `tools/p7_calib_capture.py`, `tools/calib_fit_arm.py` | camera-to-arm calibration (arm-mesh ICP + ArUco tag) |
 | `tools/mcp_server.py`, `tools/reach_mcp_data.py` | MCP server for AI assistants (read results, safe stop, never start) |
 | `tools/sim_session.py` | full session against a simulated arm and patient |

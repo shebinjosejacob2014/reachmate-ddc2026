@@ -126,7 +126,7 @@ flowchart LR
   TOUCH --> CORE
   CORE --> LIVE["实时状态"]
   WATCH --> LIVE
-  LIVE --> WEB["实时大屏 + 语音<br/>中英双语"]
+  LIVE --> WEB["实时大屏：中英双语文字<br/>英文语音"]
   LIVE --> MCP["面向 AI 助手的<br/>MCP 服务"]
 ```
 
@@ -367,7 +367,7 @@ python tools/bench_compute.py                    # 板端基准测试
 | `reachmate/coach/` | 伸手范围测量（`hand_init.py`）、个性化三维目标、贝叶斯伸手模型、自适应核心、动作质量、语音鼓励 |
 | `reachmate/live/` | 实时大屏状态、板端负载监测、语音指令 |
 | `tools/p7_rehab_session.py`、`tools/run_session.sh` | 训练主流程（启动前检查 → 标定检查 → 坐姿 → 伸手测量 → 目标 → 自适应重复 → 报告） |
-| `tools/live_server.py`、`tools/live_page.html`、`tools/live_preview.py` | 实时大屏（中英双语、预录语音）以及训练间隙的预览 |
+| `tools/live_server.py`、`tools/live_page.html`、`tools/live_preview.py` | 实时大屏（中英双语文字、预录英文语音）以及训练间隙的预览 |
 | `tools/p7_calib_capture.py`、`tools/calib_fit_arm.py` | 相机—机械臂标定（机械臂网格 ICP + ArUco 标签） |
 | `tools/mcp_server.py`、`tools/reach_mcp_data.py` | 面向 AI 助手的 MCP 服务（读取结果、安全停止、永不启动） |
 | `tools/sim_session.py` | 用仿真机械臂和仿真患者运行完整训练 |
