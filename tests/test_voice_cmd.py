@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from voice_cmd import COMMANDS, CommandFilter  # noqa: E402
+from reachmate.live.voice_cmd import COMMANDS, CommandFilter  # noqa: E402
 
 
 def test_mapping_covers_all_commands_and_synonyms():

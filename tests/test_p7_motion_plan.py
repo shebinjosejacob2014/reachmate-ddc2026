@@ -4,7 +4,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from p7_motion_plan import Limits, config_problem, path_problem, random_plan  # noqa: E402
+from reachmate.motion.p7_motion_plan import Limits, config_problem, path_problem, random_plan  # noqa: E402
 
 SAFE = [[-165, 165], [-65, 0], [-45, 45], [-140, -30], [-165, 165], [-40, 40], [-85, 65]]
 LIM = Limits(safe_range_deg=SAFE)
@@ -56,7 +56,7 @@ def test_random_plan_is_valid_and_reproducible():
 
 
 def test_including_stretches_ranges_to_cover_a_start_pose_outside():
-    from p7_motion_plan import including
+    from reachmate.motion.p7_motion_plan import including
     start = [90.0, -66.1, 0.4, -30.0, 165.0, 40.0, 65.0]
     wide = including(LIM, start)
     assert wide.safe_range_deg[1] == [-66.1, 0]
@@ -65,8 +65,8 @@ def test_including_stretches_ranges_to_cover_a_start_pose_outside():
 
 
 def test_including_also_stretches_tool_workspace_to_cover_start():
-    from p7_motion_plan import including
-    from p7_kinematics import tool_point
+    from reachmate.motion.p7_motion_plan import including
+    from reachmate.motion.p7_kinematics import tool_point
     import math
     folded_up = [89.83, -50.38, 0.2, -115.19, -88.04, 11.8, -4.93]       # gripper ~850 mm high
     assert "high" in config_problem(folded_up, LIM)
@@ -79,7 +79,7 @@ def test_including_also_stretches_tool_workspace_to_cover_start():
 
 
 def test_wide_limits_use_vendor_ranges_minus_margin_and_keep_clearances():
-    from p7_motion_plan import wide_limits
+    from reachmate.motion.p7_motion_plan import wide_limits
     vendor = [[-170, 170], [-148, 48], [-170, 170], [-145, 5], [-170, 170], [-45, 45], [-90, 70]]
     w = wide_limits(vendor, margin_deg=5, sdk_clamp={3: (-140, None)})
     assert w.safe_range_deg[1] == [-143, 43] and w.safe_range_deg[3] == [-140, 0]
@@ -94,7 +94,7 @@ BOX_HOME = [90.0, -50.0, 0.0, -70.0, -80.0, -20.0, 0.0]   # fits the box with >=
 
 
 def test_box_allows_home_and_rejects_leaning_back_behind_the_base():
-    from p7_motion_plan import wide_limits
+    from reachmate.motion.p7_motion_plan import wide_limits
     from dataclasses import replace
     vendor = [[-170, 170], [-148, 48], [-170, 170], [-145, 5], [-170, 170], [-45, 45], [-90, 70]]
     w = replace(wide_limits(vendor, 5, {3: (-140, None)}), box_m=BOX)
@@ -114,7 +114,7 @@ def test_box_rejects_reaching_too_high_and_too_far_sideways():
 
 def test_including_stretches_box_to_cover_a_start_pose_outside():
     from dataclasses import replace
-    from p7_motion_plan import including
+    from reachmate.motion.p7_motion_plan import including
     boxed = replace(LIM, box_m=BOX)
     folded_up = [89.83, -50.38, 0.2, -115.19, -88.04, 11.8, -4.93]       # ~850 mm high
     assert config_problem(folded_up, including(boxed, folded_up)) is None

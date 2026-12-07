@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adapt_agent import AdaptAgent, Option, direction_of  # noqa: E402
+from reachmate.coach.adapt_agent import AdaptAgent, Option, direction_of  # noqa: E402
 
 LEVELS = (0.65, 0.75, 0.85, 0.95, 1.05)
 DIRS = ("az+0 el+0", "az+30 el+0", "az+0 el+11")

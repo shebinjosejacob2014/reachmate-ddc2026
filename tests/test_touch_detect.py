@@ -5,8 +5,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import touch_detect  # noqa: E402
-from touch_detect import AxialTouchDetector  # noqa: E402
+from reachmate.motion import touch_detect  # noqa: E402
+from reachmate.motion.touch_detect import AxialTouchDetector  # noqa: E402
 
 CENTER = [90, -47, 0, -57, 90, -40, 0]
 

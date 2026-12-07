@@ -17,8 +17,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from p7_first_motion import (estop, load_p7_cfg, log, preflight, read_state, record_stop,  # noqa: E402
                              require_not_moved, to_idle)
-from p7_kinematics import tool_point  # noqa: E402
-from p7_motion_plan import path_problem  # noqa: E402
+from reachmate.motion.p7_kinematics import tool_point  # noqa: E402
+from reachmate.motion.p7_motion_plan import path_problem  # noqa: E402
 from p7_random_motion import approach_limits, runtime_limits, segment_limits  # noqa: E402
 from p7_servo_test import limits, make_guard  # noqa: E402
 
@@ -81,8 +81,8 @@ def capture(cs, s, name, k):
 
 
 def run(c, legs, lim):
-    from camera_stream import CameraStream
-    from servo_stream import ServoSession
+    from reachmate.perception.camera_stream import CameraStream
+    from reachmate.motion.servo_stream import ServoSession
 
     os.makedirs(OUT, exist_ok=True)
     with CameraStream(log=log) as cs:

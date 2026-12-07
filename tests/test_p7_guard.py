@@ -5,7 +5,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from p7_guard import Guard, joint_bands, lift_target, violation  # noqa: E402
+from reachmate.motion.p7_guard import Guard, joint_bands, lift_target, violation  # noqa: E402
 
 P7_LIMITS = [[-170, 170], [-148, 48], [-170, 170], [-145, 5], [-170, 170], [-45, 45], [-90, 70]]
 START_XYZ = (0.0017, 0.1777, 0.0158)
@@ -72,7 +72,7 @@ def test_missing_reading_triggers():
 
 
 # base rotation (J1 only): height, radius and the other joints must stay put
-from p7_guard import RotationGuard, rotation_violation  # noqa: E402
+from reachmate.motion.p7_guard import RotationGuard, rotation_violation  # noqa: E402
 
 ROT_XYZ = (-0.0019, 0.1792, 0.0216)
 ROT_DEG = [89.91, -69.06, 0.34, 4.30, -80.57, 13.19, -1.31]
@@ -122,7 +122,7 @@ def test_rotation_radius_change_triggers():
 
 
 # single joint move (any joint): never lower, other joints still, moving joint bounded
-from p7_guard import JointGuard, joint_violation  # noqa: E402
+from reachmate.motion.p7_guard import JointGuard, joint_violation  # noqa: E402
 
 JG_XYZ = (-0.0016, 0.1758, 0.0196)
 JG_DEG = [89.85, -69.51, 0.31, 4.64, -80.61, 13.21, -1.31]
@@ -193,7 +193,7 @@ def test_joint_floor_above_start_rejected():
 
 
 # gravity compensation (hand guiding): auto-brake on floor, joint-limit approach, runaway speed
-from p7_guard import gc_violation  # noqa: E402
+from reachmate.motion.p7_guard import gc_violation  # noqa: E402
 
 GC_DEG = [89.83, -69.54, 0.30, 3.92, -80.64, 13.19, -1.32]
 GC_XYZ = (-0.0015, 0.1805, 0.0207)
@@ -227,7 +227,7 @@ def test_gc_missing_reading_brakes():
 
 
 # joint sweep planning: chunked targets and a look-ahead height check
-from p7_guard import height_ok_for_next, sweep_chunks, sweep_ends  # noqa: E402
+from reachmate.motion.p7_guard import height_ok_for_next, sweep_chunks, sweep_ends  # noqa: E402
 
 
 def test_sweep_chunks_reach_target_in_steps():
@@ -260,7 +260,7 @@ def test_joint_starting_on_limit_may_move_away():
 
 # move completion from ANGLES, not the reported velocity field (which reads ~0.0024 rad/s on every
 # joint while holding in planning mode - right at the old 0.003 threshold)
-from p7_guard import is_settled  # noqa: E402
+from reachmate.motion.p7_guard import is_settled  # noqa: E402
 
 
 def _samples(values, dt=0.02, t0=0.0):
@@ -303,7 +303,7 @@ def test_joint_guard_large_move_needs_explicit_max_delta():
 
 
 def test_hold_drift_flags_any_joint_beyond_tolerance():
-    from p7_guard import hold_drift
+    from reachmate.motion.p7_guard import hold_drift
     start = [90.0, -50.0, 0.0, -40.0, -80.0, 0.0, 0.0]
     assert hold_drift(start, [90.1, -50.2, 0.0, -40.3, -80.0, 0.4, 0.0], 0.5) is None
     msg = hold_drift(start, [90.0, -50.0, 0.0, -40.0, -79.3, 0.0, 0.0], 0.5)
@@ -311,7 +311,7 @@ def test_hold_drift_flags_any_joint_beyond_tolerance():
 
 
 def test_moved_since_stop_compares_recorded_pose():
-    from p7_guard import moved_since_stop
+    from reachmate.motion.p7_guard import moved_since_stop
     rec = [90.0, -50.0, 0.0, -40.0, -80.0, 0.0, 0.0]
     assert moved_since_stop(rec, [90.2, -50.0, 0.0, -40.0, -80.0, 0.0, 0.0], 0.5) is None
     assert "J6" in moved_since_stop(rec, [90.0, -50.0, 0.0, -40.0, -80.0, 9.1, 0.0], 0.5)
@@ -319,7 +319,7 @@ def test_moved_since_stop_compares_recorded_pose():
 
 
 def test_escape_limits_only_relaxes_the_end_the_joint_sits_at():
-    from p7_guard import escape_limits, gc_violation
+    from reachmate.motion.p7_guard import escape_limits, gc_violation
     lim = [[-170, 170]] + [[-90, 90]] * 6
     deg = [169.8] + [0.0] * 6
     esc = escape_limits(deg, lim)
@@ -331,7 +331,7 @@ def test_escape_limits_only_relaxes_the_end_the_joint_sits_at():
 
 
 def test_escape_limits_no_change_away_from_limits():
-    from p7_guard import escape_limits
+    from reachmate.motion.p7_guard import escape_limits
     lim = [[-170, 170]] * 7
     assert escape_limits([0.0] * 7, lim) == lim
 
@@ -345,7 +345,7 @@ def test_near_limits_warning_band():
 
 
 def test_escape_limits_near_start_allows_small_sag():
-    from p7_guard import escape_limits, gc_violation
+    from reachmate.motion.p7_guard import escape_limits, gc_violation
     lim = [[-170, 170]] * 3 + [[-145, 5]] + [[-170, 170]] * 3
     deg = [0, 0, 0, -143.7, 0, 0, 0]
     esc = escape_limits(deg, lim)

@@ -5,8 +5,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import hand_init  # noqa: E402
-from adapt_agent import direction_of  # noqa: E402
+from reachmate.coach import hand_init  # noqa: E402
+from reachmate.coach.adapt_agent import direction_of  # noqa: E402
 
 
 def test_candidates_cover_3d_with_binned_directions():

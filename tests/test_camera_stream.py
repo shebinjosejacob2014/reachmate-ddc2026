@@ -6,8 +6,8 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import camera_stream  # noqa: E402
-from camera_stream import CameraStream  # noqa: E402
+from reachmate.perception import camera_stream  # noqa: E402
+from reachmate.perception.camera_stream import CameraStream  # noqa: E402
 
 camera_stream.REOPEN_WAIT_S = 0.05
 camera_stream.STALL_S = 0.2

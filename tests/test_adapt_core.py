@@ -5,8 +5,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adapt_core import AdaptCore, Option  # noqa: E402
-from reach_model import p_clean  # noqa: E402
+from reachmate.coach.adapt_core import AdaptCore, Option  # noqa: E402
+from reachmate.coach.reach_model import p_clean  # noqa: E402
 
 LEVELS = (0.65, 0.75, 0.85, 0.95, 1.05, 1.15)
 DIRS = ("az+0 el-2", "az+15 el-2", "az+0 el+11")

@@ -39,7 +39,7 @@ class BodyMonitor:
 
     def __enter__(self):
         try:
-            from person_seg import PersonSegmenter
+            from reachmate.perception.person_seg import PersonSegmenter
             self.seg = PersonSegmenter()
             self.thread.start()
         except Exception as e:  # noqa: BLE001 - the monitor is optional: the session runs without it
@@ -67,8 +67,8 @@ class BodyMonitor:
             return list(self.hist)
 
     def _cycle(self, f) -> dict:
-        import body_cloud as bc
-        from p7_kinematics import capsules
+        from reachmate.perception import body_cloud as bc
+        from reachmate.motion.p7_kinematics import capsules
         t0 = time.perf_counter()
         dets = self.seg.segment(f.bgr)
         t1 = time.perf_counter()

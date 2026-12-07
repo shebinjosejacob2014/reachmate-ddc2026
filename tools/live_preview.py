@@ -13,10 +13,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import calib_check  # noqa: E402
-from camera_stream import CameraStream  # noqa: E402
-from live_state import FrameWriter, LiveState  # noqa: E402
-from session_watch import SessionWatcher  # noqa: E402
+from reachmate.perception import calib_check  # noqa: E402
+from reachmate.perception.camera_stream import CameraStream  # noqa: E402
+from reachmate.live.live_state import FrameWriter, LiveState  # noqa: E402
+from reachmate.perception.session_watch import SessionWatcher  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 STOP = os.path.join(ROOT, "STOP_PREVIEW")

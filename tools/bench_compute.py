@@ -22,9 +22,9 @@ def pct(a, q):
 
 
 def bench_pose(n):
-    from camera_stream import CameraStream
+    from reachmate.perception.camera_stream import CameraStream
     from p7_first_motion import load_p7_cfg  # noqa: F401  (config path side effects)
-    from pose import PoseEstimator
+    from reachmate.perception.pose import PoseEstimator
     import yaml
     cfg = yaml.safe_load(open(os.path.join(ROOT, "config.yaml")))
     pe = PoseEstimator(cfg)
@@ -51,10 +51,10 @@ def bench_pose(n):
 
 
 def bench_ik(n=40):
-    import hand_init
+    from reachmate.coach import hand_init
     from p7_first_motion import load_p7_cfg
-    from p7_ik import gripper_axis, solve
-    from p7_kinematics import fk_points
+    from reachmate.motion.p7_ik import gripper_axis, solve
+    from reachmate.motion.p7_kinematics import fk_points
     from p7_servo_test import limits
     p7 = load_p7_cfg()
     lim = limits(p7)
@@ -73,10 +73,10 @@ def bench_ik(n=40):
 
 def bench_search(n_cands: int = 60):
     """Same per-candidate checks as the session search, on a fixed subset: 1 core vs all cores."""
-    import hand_init
+    from reachmate.coach import hand_init
     from p7_first_motion import load_p7_cfg
     from p7_servo_test import limits
-    from reach_hand import Body3D
+    from reachmate.perception.reach_hand import Body3D
     from sim_session import Patient
     p7 = load_p7_cfg()
     lim = limits(p7)
@@ -109,12 +109,12 @@ def bench_pipeline(seconds: float = 20.0):
     while sampling CPU % / BPU % / temperature with rdk_load."""
     import threading
     import yaml
-    import calib_check
-    import body_cloud
-    from camera_stream import CameraStream
-    from person_seg import PersonSegmenter
-    from pose import PoseEstimator
-    from rdk_load import RdkLoadThread
+    from reachmate.perception import calib_check
+    from reachmate.perception import body_cloud
+    from reachmate.perception.camera_stream import CameraStream
+    from reachmate.perception.person_seg import PersonSegmenter
+    from reachmate.perception.pose import PoseEstimator
+    from reachmate.live.rdk_load import RdkLoadThread
     cfg = yaml.safe_load(open(os.path.join(ROOT, "config.yaml")))
     T, _ = calib_check.load(os.path.join(ROOT, "calib", "T_cam_base.json"))
     pe, seg = PoseEstimator(cfg), PersonSegmenter()

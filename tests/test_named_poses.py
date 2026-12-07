@@ -6,7 +6,7 @@ import sys
 import yaml
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from preflight_check import pose_problems  # noqa: E402
+from reachmate.motion.preflight_check import pose_problems  # noqa: E402
 
 REST_MARGIN_DEG = 8.0               # poses the arm sits in for a long time (brake creep of ~3 deg seen)
 MARGIN_DEG = 4.0                    # everything else: more than the preflight's 3 deg

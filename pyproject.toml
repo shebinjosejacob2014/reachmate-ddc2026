@@ -1,0 +1,13 @@
+[project]
+name = "reachmate"
+version = "1.0.0"
+description = "Adaptive robotic reach coach for stroke rehabilitation (D-Robotics RDK S100P + AIRBOT P7)"
+readme = "README.md"
+requires-python = ">=3.10"
+# RDK S100P only. numpy, scipy, opencv-python, PyYAML and pytest come with the RDK image (venv with
+# --system-site-packages); the arm and camera SDKs are vendor wheels - see requirements.txt.
+dependencies = ["loguru==0.8.0", "mcp==2.3.0"]
+
+[tool.setuptools.packages.find]
+include = ["reachmate*"]
+

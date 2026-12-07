@@ -23,8 +23,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from p7_first_motion import (require_not_moved, EFF, HOLD_CHECK_S, PLAN_TIME_S, POLL_S, RPC_TIMEOUT_MS, Guard,  # noqa: E402
                              estop, load_p7_cfg, log, log_service, preflight, read_state, require_fsm,
                              to_idle, watch)
-from p7_kinematics import capsules, self_clearance, tool_point  # noqa: E402
-from p7_motion_plan import (Limits, config_problem, including, min_capsule_height, part_extents, path_problem, random_plan,
+from reachmate.motion.p7_kinematics import capsules, self_clearance, tool_point  # noqa: E402
+from reachmate.motion.p7_motion_plan import (Limits, config_problem, including, min_capsule_height, part_extents, path_problem, random_plan,
                             wide_limits)  # noqa: E402
 
 HOME = [90.0, -50.0, 0.0, -40.0, -80.0, 0.0, 0.0]   # gripper point ~48 cm out, ~31 cm high

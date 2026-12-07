@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from calib_check import error_mm, pixel, predicted_tag  # noqa: E402
+from reachmate.perception.calib_check import error_mm, pixel, predicted_tag  # noqa: E402
 
 
 class K:

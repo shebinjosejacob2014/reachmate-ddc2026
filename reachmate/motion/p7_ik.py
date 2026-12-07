@@ -8,7 +8,7 @@ from typing import Optional, Sequence
 
 import numpy as np
 
-from p7_kinematics import fk_points
+from reachmate.motion.p7_kinematics import fk_points
 
 AXIS_WEIGHT_M = 0.10      # 1 rad of axis error costs as much as 10 cm of position error
 DAMPING = 1e-6            # (m/deg)^2: Jacobian entries are ~5 mm per degree

@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 
 REPO, MESH = sys.argv[1], sys.argv[2]
 sys.path.insert(0, REPO)
-from p7_kinematics import _frames, fk_points  # noqa: E402
+from reachmate.motion.p7_kinematics import _frames, fk_points  # noqa: E402
 
 LINKS = ["link1", "link2", "link3", "link4", "link5", "link6", "link7"]
 rng = np.random.default_rng(0)

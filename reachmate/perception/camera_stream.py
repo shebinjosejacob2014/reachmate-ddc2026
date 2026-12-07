@@ -34,7 +34,7 @@ class Frame:
 class CameraStream:
     def __init__(self, factory: Optional[Callable] = None, log=None):
         if factory is None:
-            from camera3d import Camera3D
+            from reachmate.perception.camera3d import Camera3D
             factory = Camera3D
         self.factory = factory
         self.log = log

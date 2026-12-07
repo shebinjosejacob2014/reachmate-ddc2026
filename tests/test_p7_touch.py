@@ -5,7 +5,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from p7_touch import (Baseline, TouchRule, deltas, first_touch, follow, make_baseline, reach_order,  # noqa: E402
+from reachmate.motion.p7_touch import (Baseline, TouchRule, deltas, first_touch, follow, make_baseline, reach_order,  # noqa: E402
                       released, score)
 
 RULE = TouchRule()

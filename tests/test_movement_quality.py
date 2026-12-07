@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import movement_quality as mq  # noqa: E402
+from reachmate.coach import movement_quality as mq  # noqa: E402
 
 S = np.array([-0.05, 0.85, 0.28])           # left shoulder
 R_SHO = np.array([0.29, 0.86, 0.28])

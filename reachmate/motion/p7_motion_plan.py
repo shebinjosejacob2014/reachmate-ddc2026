@@ -10,7 +10,7 @@ import random
 from dataclasses import dataclass, field
 from typing import List, Optional, Sequence
 
-from p7_kinematics import capsules, min_capsule_height, self_clearance, tool_point
+from reachmate.motion.p7_kinematics import capsules, min_capsule_height, self_clearance, tool_point
 
 
 @dataclass(frozen=True)

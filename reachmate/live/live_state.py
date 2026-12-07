@@ -17,7 +17,8 @@ from typing import Optional
 
 import numpy as np
 
-LIVE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "live")
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # reachmate/live/ -> repo
+LIVE_DIR = os.path.join(REPO, "logs", "live")
 FRAME_HZ = 5.0
 
 
@@ -86,8 +87,8 @@ class FrameWriter:
     def _run(self) -> None:
         import cv2
 
-        from p7_ik import gripper_axis
-        from p7_kinematics import fk_points
+        from reachmate.motion.p7_ik import gripper_axis
+        from reachmate.motion.p7_kinematics import fk_points
         bones = [("l_sho", "r_sho"), ("l_sho", "l_elbow"), ("l_elbow", "l_wrist"), ("r_sho", "r_elbow"),
                  ("r_elbow", "r_wrist"), ("l_sho", "l_hip"), ("r_sho", "r_hip"), ("l_hip", "r_hip"),
                  ("l_hip", "l_knee"), ("r_hip", "r_knee")]

@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from p7_ik import gripper_axis, solve  # noqa: E402
-from p7_kinematics import tool_point  # noqa: E402
-from p7_motion_plan import wide_limits  # noqa: E402
-from reach_hand import Body3D, body_clearance, cam_to_base, hand_target  # noqa: E402
+from reachmate.motion.p7_ik import gripper_axis, solve  # noqa: E402
+from reachmate.motion.p7_kinematics import tool_point  # noqa: E402
+from reachmate.motion.p7_motion_plan import wide_limits  # noqa: E402
+from reachmate.perception.reach_hand import Body3D, body_clearance, cam_to_base, hand_target  # noqa: E402
 
 VENDOR = [[-170, 170], [-148, 48], [-170, 170], [-145, 5], [-170, 170], [-45, 45], [-90, 70]]
 LIM = wide_limits(VENDOR, 5, {3: (-140, None)})
@@ -78,7 +78,7 @@ def test_reaching_arm_excluded_from_keep_out():
 
 
 def test_seg_dist_2d():
-    from body_watch import _seg_dist_2d
+    from reachmate.perception.body_watch import _seg_dist_2d
     a, b = np.array([0.0, 0.0]), np.array([10.0, 0.0])
     assert _seg_dist_2d(np.array([5.0, 3.0]), a, b) == pytest.approx(3.0)
     assert _seg_dist_2d(np.array([-4.0, 3.0]), a, b) == pytest.approx(5.0)

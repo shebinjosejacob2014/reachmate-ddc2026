@@ -14,9 +14,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 pytest.importorskip("arm_p7_sdk")
 
-from preflight_check import check, pose_problems  # noqa: E402
-from servo_stream import ServoSession  # noqa: E402
-from sim_arm import SimClient  # noqa: E402
+from reachmate.motion.preflight_check import check, pose_problems  # noqa: E402
+from reachmate.motion.servo_stream import ServoSession  # noqa: E402
+from reachmate.motion.sim_arm import SimClient  # noqa: E402
 
 CENTER = [90.0, -47.0, 0.0, -57.0, 90.0, -40.0, 0.0]
 HARD = [[-170, 170], [-148, 48], [-170, 170], [-145, 5], [-170, 170], [-45, 45], [-90, 70]]
@@ -41,9 +41,9 @@ def test_streamed_move_at_session_speed_follows_without_fault():
 
 def test_session_speeds_stay_within_proven_limits():
     """Proven 2026-12-06: 18 deg/s follows at controller setting >= 1.05; near the person <= 6 deg/s."""
-    import hand_init
+    from reachmate.coach import hand_init
     import p7_rehab_session as sess
-    import servo_stream
+    from reachmate.motion import servo_stream
     assert servo_stream.SERVO_SPEED_RAD_S >= 1.05
     assert sess.V_FAR <= 18.0 and max(sess.V_NEAR, hand_init.V_IN, hand_init.V_FINAL) <= 6.0
 
@@ -115,7 +115,7 @@ def test_preflight_refuses_when_estopped(tmp_path):
 
 # 6) covered wrist made the forearm read 135-170 mm (real 320) -> ignored; a real consistent move still stops
 def _watcher(hist, ref, fore):
-    import session_watch
+    from reachmate.perception import session_watch
     w = session_watch.SessionWatcher.__new__(session_watch.SessionWatcher)
     import threading
     w.lock = threading.Lock()

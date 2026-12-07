@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from targets_personal import (F_MIN, chest_point, facing_axis, fractions, gripper_axis_to,  # noqa: E402
+from reachmate.coach.targets_personal import (F_MIN, chest_point, facing_axis, fractions, gripper_axis_to,  # noqa: E402
                               left_sign_from_shoulders,
                               reach_summary, rot_down, rot_z, target_point)
 
@@ -73,7 +73,7 @@ def test_facing_axis_points_at_chest_and_is_level():
 
 
 def test_blended_axis_between_outward_and_chest():
-    from targets_personal import blended_axis
+    from reachmate.coach.targets_personal import blended_axis
     chest = chest_point(L_SHO, R_SHO)
     p = np.array([0.05, 0.55, 0.30])
     ax = blended_axis(p, chest)

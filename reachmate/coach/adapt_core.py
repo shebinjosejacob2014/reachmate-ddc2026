@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from reach_model import ReachModel
+from reachmate.coach.reach_model import ReachModel
 
 WARMUP = 2
 REPEAT_WINDOW = 3          # a target is not shown again within this many reps

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Optional, Sequence
 
-from p7_touch import Baseline
+from reachmate.motion.p7_touch import Baseline
 
 J2 = 1                     # index in the watched joints (J1..J4)
 PUSH_SIGN = -1.0
@@ -95,8 +95,8 @@ def axial_weights(deg) -> "list[float]":
     Only AXIAL_JOINTS get a weight (force estimated from the big joints)."""
     import numpy as np
 
-    from p7_ik import gripper_axis
-    from p7_kinematics import fk_points
+    from reachmate.motion.p7_ik import gripper_axis
+    from reachmate.motion.p7_kinematics import fk_points
 
     h = 0.05
     p0 = fk_points(deg)["fingertips"]

@@ -18,10 +18,10 @@ from typing import Dict, Optional
 
 import numpy as np
 
-import hand_rest
-from camera3d import point_3d
-from p7_kinematics import _segment_distance, capsules
-from reach_hand import HEAD_RADIUS, LIMB_RADIUS, TORSO_RADIUS, Body3D, cam_to_base
+from reachmate.perception import hand_rest
+from reachmate.perception.camera3d import point_3d
+from reachmate.motion.p7_kinematics import _segment_distance, capsules
+from reachmate.perception.reach_hand import HEAD_RADIUS, LIMB_RADIUS, TORSO_RADIUS, Body3D, cam_to_base
 
 MAX_AGE_S = 0.3
 LOST_S = 0.5
@@ -75,7 +75,7 @@ def keepout_gap(caps, body: Body3D, gripper_may_touch: str = ""):
 
 class SessionWatcher:
     def __init__(self, cs, T, log=None, pose_model: str = POSE_MODEL):
-        from pose import PoseEstimator
+        from reachmate.perception.pose import PoseEstimator
 
         self.cs, self.T, self.log = cs, np.asarray(T, float), log
         self.pe = PoseEstimator({"pose": {"model_path": pose_model}})

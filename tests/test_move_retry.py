@@ -12,7 +12,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(__file__), ".."), os.path.join(os.p
 import p7_rehab_session as ps  # noqa: E402
 from p7_first_motion import load_p7_cfg  # noqa: E402
 from p7_servo_test import limits  # noqa: E402
-from reach_hand import Body3D  # noqa: E402
+from reachmate.perception.reach_hand import Body3D  # noqa: E402
 
 FAR = {"l_sho": np.array([-0.04, 1.0, 0.27]), "r_sho": np.array([0.30, 1.0, 0.27]),
        "l_wrist": np.array([0.0, 0.75, -0.05]), "r_wrist": np.array([0.26, 0.75, -0.05]),

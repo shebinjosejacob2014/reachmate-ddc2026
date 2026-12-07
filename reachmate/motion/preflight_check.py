@@ -22,7 +22,7 @@ STRETCHED_M = 0.55
 
 def pose_problems(deg: Sequence[float], hard_limits: Sequence[Sequence[float]]) -> List[str]:
     """Problems of the current pose itself (pure)."""
-    from p7_kinematics import fk_points
+    from reachmate.motion.p7_kinematics import fk_points
 
     out = []
     for i, (a, (lo, hi)) in enumerate(zip(deg, SDK_CMD_LIMITS_DEG), start=1):

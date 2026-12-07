@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from reach_model import ReachModel, p_clean  # noqa: E402
+from reachmate.coach.reach_model import ReachModel, p_clean  # noqa: E402
 
 
 def simulate(true_theta, true_s, n, seed=0, start=0.85):

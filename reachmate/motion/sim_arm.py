@@ -120,7 +120,7 @@ class SimClient:
             return _JS(angles=[math.radians(a) for a in self.q], velocities=[0.0] * 7, efforts=eff)
 
     def get_end_pose(self):
-        from p7_kinematics import fk_points
+        from reachmate.motion.p7_kinematics import fk_points
 
         with self.lock:
             self._advance()

@@ -10,7 +10,7 @@ from typing import Optional, Sequence, Tuple
 
 import numpy as np
 
-from p7_kinematics import _frames
+from reachmate.motion.p7_kinematics import _frames
 
 MAX_ERR_MM = 10.0
 MIN_SEEN = 10

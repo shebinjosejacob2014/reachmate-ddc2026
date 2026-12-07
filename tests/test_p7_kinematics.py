@@ -5,7 +5,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from p7_kinematics import (GRIPPER_LENGTH_M, capsules, fk_points, flange_point, min_capsule_height,  # noqa: E402
+from reachmate.motion.p7_kinematics import (GRIPPER_LENGTH_M, capsules, fk_points, flange_point, min_capsule_height,  # noqa: E402
                            self_clearance, tool_point)
 
 # (joint angles deg, point reported by get_end_pose() in mm) before the gripper was fitted = flange

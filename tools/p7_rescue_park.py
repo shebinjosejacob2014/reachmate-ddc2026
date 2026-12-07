@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from p7_first_motion import (Guard, HOLD_CHECK_S, load_p7_cfg, log, preflight, read_state,  # noqa: E402
                              require_fsm, require_not_moved, to_idle, watch)
-from p7_motion_plan import path_problem  # noqa: E402
+from reachmate.motion.p7_motion_plan import path_problem  # noqa: E402
 from p7_random_motion import approach_limits, run_segment, segment_limits  # noqa: E402
 from p7_servo_test import limits  # noqa: E402
 

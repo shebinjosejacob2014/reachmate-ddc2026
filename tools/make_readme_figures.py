@@ -24,11 +24,11 @@ import yaml
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path[:0] = [ROOT, os.path.dirname(os.path.abspath(__file__))]
-import body_cloud as bc  # noqa: E402
-import calib_check  # noqa: E402
-from p7_kinematics import capsules  # noqa: E402
-from person_seg import PersonSegmenter  # noqa: E402
-from pose import SKELETON, PoseEstimator  # noqa: E402
+from reachmate.perception import body_cloud as bc  # noqa: E402
+from reachmate.perception import calib_check  # noqa: E402
+from reachmate.motion.p7_kinematics import capsules  # noqa: E402
+from reachmate.perception.person_seg import PersonSegmenter  # noqa: E402
+from reachmate.perception.pose import SKELETON, PoseEstimator  # noqa: E402
 
 STOP_PREVIEW = os.path.join(ROOT, "STOP_PREVIEW")
 GAP_COLOURS = ((0.10, (0, 0, 255)), (0.20, (0, 140, 255)), (9e9, (0, 200, 0)))   # BGR: <10 cm, <20 cm, further
@@ -48,7 +48,7 @@ def joint_deg():
 
 def grab_person(pe, wait_s):
     """(bgr, depth_mm, K) of the first frame with a confident person (left wrist and elbow seen)."""
-    from camera_stream import CameraStream
+    from reachmate.perception.camera_stream import CameraStream
     t_end = time.monotonic() + wait_s
     with CameraStream() as cs:
         time.sleep(1.5)

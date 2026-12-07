@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from camera3d import Intrinsics, deproject, patch_depth_m  # noqa: E402
+from reachmate.perception.camera3d import Intrinsics, deproject, patch_depth_m  # noqa: E402
 
 
 def test_edge_patch_takes_front_surface():

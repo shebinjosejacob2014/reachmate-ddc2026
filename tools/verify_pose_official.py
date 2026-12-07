@@ -9,13 +9,14 @@ counted. Reference found with the RDK Docs MCP: rdk_s_doc/Algorithm_Application/
 """
 import argparse, os, sys
 import cv2, numpy as np, yaml
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OFF = "/app/pydev_demo/04_pose_sample/01_ultralytics_yolo11_pose"
 sys.path[:0] = [OFF, "/app/pydev_demo"]
 os.chdir(OFF)
 from ultralytics_yolo11_pose import YoloV11_Pose
-sys.path.insert(0, os.path.expanduser("~/reach_coach"))
-from pose import PoseEstimator
-cfg = yaml.safe_load(open(os.path.expanduser("~/reach_coach/config.yaml")))
+sys.path.insert(0, REPO)
+from reachmate.perception.pose import PoseEstimator
+cfg = yaml.safe_load(open(os.path.join(REPO, "config.yaml")))
 MODEL = cfg["pose"]["model_path"]
 ours = PoseEstimator(cfg)
 def official(score, nms=None):
@@ -27,7 +28,7 @@ def run_off(o, img):
     ids, s, b, k, ks = o.post_process(o.forward(o.pre_process(img)), h, w)
     return s, k
 imgs = {"official bus.jpg": "/app/res/assets/bus.jpg",
-        "our camera frame (12-07)": os.path.expanduser("~/reach_coach/logs/cam_check/aligned.jpg")}
+        "our camera frame (docs/images)": os.path.join(REPO, "docs", "images", "perception_rdk.jpg")}
 for name, path in imgs.items():
     img = cv2.imread(path)
     if img is None: print(name, "missing"); continue

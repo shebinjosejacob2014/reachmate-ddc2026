@@ -20,9 +20,9 @@ from typing import Optional
 
 import numpy as np
 
-from camera3d import Camera3D, point_3d
-from p7_kinematics import _segment_distance, capsules
-from reach_hand import Body3D, body_clearance, cam_to_base
+from reachmate.perception.camera3d import Camera3D, point_3d
+from reachmate.motion.p7_kinematics import _segment_distance, capsules
+from reachmate.perception.reach_hand import Body3D, body_clearance, cam_to_base
 
 MAX_AGE_S = 0.3
 LOST_S = 0.5
@@ -45,7 +45,7 @@ def _seg_dist_2d(p, a, b) -> float:     # kept for tests / overlays
 
 class BodyWatcher:
     def __init__(self, T, keys: dict, pose_model: str, log_path: Optional[str] = None):
-        from pose import PoseEstimator
+        from reachmate.perception.pose import PoseEstimator
 
         self.T = np.asarray(T, float)
         self.keys = keys

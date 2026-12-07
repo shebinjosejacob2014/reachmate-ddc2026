@@ -6,8 +6,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import praise as pr  # noqa: E402
-from hand_init import held_palm  # noqa: E402
+from reachmate.coach import praise as pr  # noqa: E402
+from reachmate.coach.hand_init import held_palm  # noqa: E402
 
 SHO = np.array([0.0, 0.9, 0.3])
 

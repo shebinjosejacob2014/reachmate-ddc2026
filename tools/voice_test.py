@@ -10,7 +10,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from voice_cmd import VoiceCommands  # noqa: E402
+from reachmate.live.voice_cmd import VoiceCommands  # noqa: E402
 
 
 def cpu_seconds() -> float:

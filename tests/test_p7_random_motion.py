@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-from p7_motion_plan import Limits, config_problem  # noqa: E402
+from reachmate.motion.p7_motion_plan import Limits, config_problem  # noqa: E402
 from p7_random_motion import segment_limits  # noqa: E402
 
 SAFE = [[-165, 165], [-65, 0], [-45, 45], [-140, -30], [-165, 165], [-40, 40], [-85, 65]]
@@ -40,7 +40,7 @@ def test_runtime_limits_keep_the_clear_box_with_small_noise_margin():
 def test_approach_may_exceed_start_extents_by_at_most_10_mm():
     from dataclasses import replace
     from p7_random_motion import approach_limits, HOME, HOME_BOX
-    from p7_motion_plan import part_extents
+    from reachmate.motion.p7_motion_plan import part_extents
     lim = replace(Limits(safe_range_deg=SAFE), box_m=BOX)
     ap = approach_limits(HOME, lim, HOME_BOX)
     hi_front = part_extents(HOME)[1][1]

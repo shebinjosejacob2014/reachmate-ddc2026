@@ -23,7 +23,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from p7_first_motion import record_stop, estop, load_p7_cfg, log, log_service, preflight, read_state, require_fsm  # noqa: E402
-from p7_guard import escape_limits, gc_violation  # noqa: E402
+from reachmate.motion.p7_guard import escape_limits, gc_violation  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOP_FILE = os.path.join(ROOT, "STOP_GC")

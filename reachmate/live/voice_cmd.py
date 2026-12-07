@@ -31,7 +31,7 @@ DEBOUNCE_S = 2.0                         # same command ignored again within thi
 STOP_DEBOUNCE_S = 0.5
 SAMPLE_RATE = 16000
 CHUNK_S = 0.1
-MODEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "kws")
+MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "models", "kws")
 
 
 @dataclass(frozen=True)

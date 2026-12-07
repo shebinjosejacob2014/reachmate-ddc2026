@@ -29,21 +29,21 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
-import calib_check  # noqa: E402
-import movement_quality  # noqa: E402
+from reachmate.perception import calib_check  # noqa: E402
+from reachmate.coach import movement_quality  # noqa: E402
 import mq_replay  # noqa: E402
 
 AT_CENTER_DEG = 2.0            # start pose counts as "at center" within this on every joint
-import hand_init  # noqa: E402
-import hand_rest  # noqa: E402
-import praise  # noqa: E402
+from reachmate.coach import hand_init  # noqa: E402
+from reachmate.perception import hand_rest  # noqa: E402
+from reachmate.coach import praise  # noqa: E402
 import json  # noqa: E402
 from p7_first_motion import (estop, load_p7_cfg, log, preflight, read_state, record_stop,  # noqa: E402
                              require_not_moved, to_idle)
-from p7_motion_plan import path_problem  # noqa: E402
+from reachmate.motion.p7_motion_plan import path_problem  # noqa: E402
 from p7_random_motion import approach_limits, runtime_limits, segment_limits  # noqa: E402
 from p7_servo_test import limits, make_guard  # noqa: E402
-from touch_detect import AxialTouchDetector  # noqa: E402
+from reachmate.motion.touch_detect import AxialTouchDetector  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CALIB = os.path.join(ROOT, "calib", "T_cam_base.json")
@@ -248,7 +248,7 @@ def wait_seated(w, side: str, timeout_s: float) -> bool:
 
 def steady_body(w, need: Sequence[str], window_s: float = 2.0, timeout_s: float = 20.0):
     """Body from the per-key median of the last window_s (one frame can miss a keypoint); waits with a prompt."""
-    from reach_hand import Body3D
+    from reachmate.perception.reach_hand import Body3D
     t_end, said = time.monotonic() + timeout_s, False
     while time.monotonic() < t_end:
         now = time.monotonic()
@@ -400,8 +400,8 @@ def finish_initialiser(s, w, a, p7, lim, S, H, seeds, ranges, allow_empty=False)
 def preview_initialiser(w, cs, T, a, p7, lim, deg0):
     """No motion: measure the held-out hand, plan the approach, compute personalised targets, save a picture."""
     import cv2
-    from p7_kinematics import capsules, fk_points
-    from reach_hand import Body3D
+    from reachmate.motion.p7_kinematics import capsules, fk_points
+    from reachmate.perception.reach_hand import Body3D
 
     side = a.init_hand[0]
     log.info(">>> PREVIEW: hold your %s hand out as far as is comfortable, palm toward the gripper", a.init_hand)
@@ -432,7 +432,7 @@ def preview_initialiser(w, cs, T, a, p7, lim, deg0):
     if P.get("goal"):
         for _, pa, pb, _ in capsules(P["goal"]):
             cv2.line(img, px(pa), px(pb), (0, 255, 0) if not P["why"] else (0, 0, 255), 2)
-    from p7_ik import gripper_axis
+    from reachmate.motion.p7_ik import gripper_axis
     if P.get("goal"):                                   # arrow: where the gripper points (should be at you)
         tip = fk_points(P["goal"])["fingertips"]
         cv2.arrowedLine(img, px(tip), px(tip + 0.12 * gripper_axis(P["goal"])), (0, 255, 0), 3, tipLength=0.3)
@@ -601,7 +601,7 @@ class RdkLoadFeed:
 
     def __enter__(self):
         try:
-            from rdk_load import RdkLoadThread
+            from reachmate.live.rdk_load import RdkLoadThread
             self.t = RdkLoadThread(period_s=1.0)
             self.t.start() if hasattr(self.t, "start") and not getattr(self.t, "is_alive", lambda: False)() else None
             self._stop = threading.Event()
@@ -662,9 +662,9 @@ def make_session_guard(model_guard, w):
 
 
 def run(c, a, p7, lim, dry: bool):
-    from camera_stream import CameraStream
-    from servo_stream import ServoSession
-    from session_watch import SessionWatcher
+    from reachmate.perception.camera_stream import CameraStream
+    from reachmate.motion.servo_stream import ServoSession
+    from reachmate.perception.session_watch import SessionWatcher
 
     T, _ = calib_check.load(CALIB)
     names = a.targets.split(",")
@@ -673,12 +673,12 @@ def run(c, a, p7, lim, dry: bool):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, time.strftime("session_%Y%m%d_%H%M%S.csv"))
     patient_file = os.path.join(ROOT, "logs", "patients", f"{a.patient}.json")
-    from live_state import FrameWriter, LiveState
+    from reachmate.live.live_state import FrameWriter, LiveState
     global log
     live = LiveState()
     live.set(reps=a.reps, status="running")
     log = LiveLog(log, live)
-    from body_monitor import BodyMonitor
+    from reachmate.perception.body_monitor import BodyMonitor
     with CameraStream(log=log) as cs, SessionWatcher(cs, T, log=log) as w, FrameWriter(cs, w, T) as fw, \
             BodyMonitor(cs, w, T, side=(a.init_hand or "left")[0], log=log,
                         on_update=lambda o: live.set(**body_fields(o))) as bm, RdkLoadFeed(live):
@@ -735,8 +735,8 @@ def run(c, a, p7, lim, dry: bool):
                         targets = run_initialiser(s, w, a, p7, lim)
                         names = list(targets)
                         if a.adaptive:
-                            from adapt_agent import direction_of
-                            from adapt_core import AdaptCore, Option
+                            from reachmate.coach.adapt_agent import direction_of
+                            from reachmate.coach.adapt_core import AdaptCore, Option
                             # demo: start fresh every session. History is stored in % of the reach measured in
                             # that session, which varied 15-28 cm between sessions (2026-12-06): old estimates then
                             # start the patient at targets they cannot reach.
@@ -895,7 +895,7 @@ def main():
     if unknown:
         raise SystemExit(f"unknown targets {unknown}")
     with AirbotClient(host=p7["host"], port=p7["port"], client_name="reach-coach-rehab") as c:
-        import preflight_check
+        from reachmate.motion import preflight_check
         from p7_first_motion import LAST_STOP_FILE, MOVED_TOL_DEG
 
         ok, msgs = preflight_check.check(c, p7["joint_limits_deg"], LAST_STOP_FILE, MOVED_TOL_DEG)

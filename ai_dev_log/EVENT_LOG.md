@@ -39,7 +39,7 @@ from its hard limit.
 **How AI helped.** Read the SDK source to choose the only move type that guarantees upward-only travel
 (straight-line Cartesian, orientation fixed, slowest settings). Found that the linear-move call skips
 the client-side controller check, and that planning retries could outlast the request timeout. Wrote a
-tested watchdog (`p7_guard.py`, 11 tests) that polls every 20 ms and triggers the software e-stop on
+tested watchdog (`reachmate/motion/p7_guard.py`, 11 tests) that polls every 20 ms and triggers the software e-stop on
 any drop, overshoot, sideways drift or joint-limit approach. Staged the bring-up: read-only, then
 hold-only, then motion.
 
@@ -47,7 +47,7 @@ hold-only, then motion.
 completed exactly on target with 0.0 mm drop, but J4 ended 0.01° from the watchdog limit. That proves
 this fold can't be lifted with fixed orientation, which shaped the next step.
 
-**Evidence.** `tools/p7_first_motion.py`, `p7_guard.py`, `tests/test_p7_guard.py`.
+**Evidence.** `tools/p7_first_motion.py`, `reachmate/motion/p7_guard.py`, `tests/test_p7_guard.py`.
 
 ---
 
@@ -147,7 +147,7 @@ YOLO11-pose sample for the S100. `tools/mcp_server.py`, `tools/reach_mcp_data.py
 
 ## 2026-12-07 · Pose and segmentation code checked against the official RDK samples
 
-**Problem.** Every perception number in this project rests on `pose.py` and `person_seg.py`. A subtle mistake in
+**Problem.** Every perception number in this project rests on `reachmate/perception/pose.py` and `reachmate/perception/person_seg.py`. A subtle mistake in
 preprocessing or decoding (resize mode, NV12 layout, thresholds) would quietly shift every keypoint.
 
 **How AI helped.** Used the official RDK Docs MCP (`search_docs`, `get_page`) to find the S100 reference pages
@@ -185,7 +185,7 @@ venue); the comparison used the same thresholds for both.
   "Got it – n of 3" is said and the next reach waits for the hand to return.
 - **Voice:** all clips are preloaded, the newest waiting line plays next, and only recorded voice is used.
 - **When the voice speaks:** silent in preview, after Stop and after "Session complete".
-- **Praise after a clean touch:** rotating lines and streaks (`praise.py`), plus separate lines for a touch with
+- **Praise after a clean touch:** rotating lines and streaks (`reachmate/coach/praise.py`), plus separate lines for a touch with
   lean and for a miss.
 - **Chinese:** a line under every instruction, with a 58 KB Noto Sans SC subset bundled because the board is
   offline.
@@ -204,4 +204,4 @@ its own wording.
 - Simulator: 3/3 reaches counted, each only after the hold; praise and miss lines in the right order; 0 e-stops.
 - 247 tests pass on the board.
 - Every patient instruction maps to a recorded clip and a Chinese line (checked programmatically).
-- `hand_init.py`, `praise.py`, `tools/live_page.html`, `tests/test_praise_and_hold.py`.
+- `reachmate/coach/hand_init.py`, `reachmate/coach/praise.py`, `tools/live_page.html`, `tests/test_praise_and_hold.py`.

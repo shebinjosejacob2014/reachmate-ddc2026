@@ -18,7 +18,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import movement_quality as mq  # noqa: E402
+from reachmate.coach import movement_quality as mq  # noqa: E402
 
 Sample = Tuple[float, Dict[str, np.ndarray]]
 

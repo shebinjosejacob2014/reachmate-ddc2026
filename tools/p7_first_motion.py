@@ -21,7 +21,7 @@ import yaml
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import json  # noqa: E402
 
-from p7_guard import Guard, hold_drift, lift_target, moved_since_stop, violation  # noqa: E402
+from reachmate.motion.p7_guard import Guard, hold_drift, lift_target, moved_since_stop, violation  # noqa: E402
 
 VEL_SCALE = 0.01            # SDK minimum = slowest possible
 ACC_SCALE = 0.01

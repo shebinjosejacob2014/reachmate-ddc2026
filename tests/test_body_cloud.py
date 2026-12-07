@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import body_cloud as bc  # noqa: E402
+from reachmate.perception import body_cloud as bc  # noqa: E402
 
 K = [600.0, 600.0, 640.0, 360.0]
 H, W = 720, 1280

@@ -17,17 +17,17 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import hand_rest  # noqa: E402
-import praise  # noqa: E402
+from reachmate.perception import hand_rest  # noqa: E402
+from reachmate.coach import praise  # noqa: E402
 import p7_rehab_session as sess  # noqa: E402
 from p7_first_motion import load_p7_cfg  # noqa: E402
 from p7_random_motion import segment_limits  # noqa: E402
 from p7_servo_test import limits, make_guard  # noqa: E402
-from reach_hand import Body3D  # noqa: E402
-from servo_stream import ServoSession  # noqa: E402
-from session_watch import keepout_gap  # noqa: E402
-from sim_arm import SimClient  # noqa: E402
-from p7_kinematics import capsules  # noqa: E402
+from reachmate.perception.reach_hand import Body3D  # noqa: E402
+from reachmate.motion.servo_stream import ServoSession  # noqa: E402
+from reachmate.perception.session_watch import keepout_gap  # noqa: E402
+from reachmate.motion.sim_arm import SimClient  # noqa: E402
+from reachmate.motion.p7_kinematics import capsules  # noqa: E402
 
 
 class Patient:
@@ -183,7 +183,7 @@ def main():
     w = SimWatcher(patient)
     narr = Narrator(sess.log, patient, c)
     sess.log = narr
-    import hand_init
+    from reachmate.coach import hand_init
     hand_init_log = narr
     a2 = argparse.Namespace(init_hand="left", timeout=10.0, init_only=False, reps=a.reps, init_mode=a.init_mode, demo=a.demo)
     time.sleep(1.5)
@@ -194,8 +194,8 @@ def main():
                                                     c_.set_arm_emergency_stop(True)),
                           log=narr, shadow=a.shadow) as s:
             targets = sess.run_initialiser(s, w, a2, p7, lim)
-            from adapt_agent import direction_of
-            from adapt_core import AdaptCore, Option
+            from reachmate.coach.adapt_agent import direction_of
+            from reachmate.coach.adapt_core import AdaptCore, Option
             agent = AdaptCore([Option(direction_of(nm), float(nm.split("%")[0]) / 100.0, nm) for nm in targets],
                               n_reps=a.reps, unlock_all=a.demo)
             narr.n_reps = a.reps

@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Sequence
 
-from servo_traj import TrajState, step_smooth
+from reachmate.motion.servo_traj import TrajState, step_smooth
 
 RATE_HZ = 50.0
 TRACK_DEG = 1.5              # measured vs commanded, any joint -> e-stop (arm not following / blocked) ...

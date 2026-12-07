@@ -1,16 +1,46 @@
 # ReachMate – an adaptive robotic reach coach for stroke rehabilitation
 
-**D-Robotics Developer Competition 2026 (DDC2026), Shanghai** · Hardware: AIRBOT P7 arm + G2P gripper ·
-Orbbec Gemini 336L RGB-D camera · **D-Robotics RDK S100P** (all perception, planning and control on board, no cloud)
+**Team Coders Cafe · D-Robotics Hackathon 2026 (地瓜机器人黑客松) at DDC 2026, Shanghai**
 
-> A robot arm presents targets in 3D around a seated stroke survivor. The patient reaches and touches the gripper.
-> A Bayesian coach keeps every target at the edge of what the patient can do *cleanly* – without trunk or shoulder
-> compensation – and measures every reach in 3D. 8 complete live sessions on site: **90 of 96 touches, 0 emergency stops.**
+A robot arm that coaches stroke survivors through reach-and-touch therapy. It measures each patient's reach with a
+depth camera, places targets around them in 3D, adapts every repetition, and refuses to count a reach that cheats
+with the trunk or shoulder. **Everything runs on a D-Robotics RDK S100P – no cloud.**
+
+![ReachMate as seen by the RDK S100P: BPU person mask, pose skeleton and 3D body cloud of a seated patient next to the AIRBOT P7](docs/images/perception_rdk.jpg)
+
+> 8 complete live sessions on site: **90 of 96 touches, 0 emergency stops.** Pose 5 ms and segmentation 10 ms on the
+> BPU, 3000-point body cloud in 14 ms, all on the board.
 
 ---
 
-## 1. Who we help and the problem we solve
+## Things used in this project
 
+**Hardware**
+
+| Component | Role |
+|---|---|
+| D-Robotics **RDK S100P** | the only computer: BPU runs the vision models, CPU runs 3D fusion, planning, coaching, 50 Hz arm control and the web screen |
+| AIRBOT P7 7-DoF arm + G2P gripper | presents the targets; its joint efforts double as the touch sensor |
+| Orbbec Gemini 336L | RGB 1280×720 + aligned depth, 30 fps, about 1 m from the patient |
+| ArUco tag (4×4_50, 50 mm) | taped on the gripper for the camera-to-arm calibration check |
+| Chair, screen | patient seat; any browser shows the live screen |
+
+**Software and services**
+
+| Software | Used for |
+|---|---|
+| RDK S100P Ubuntu 22.04 image, `hbm_runtime` | BPU inference |
+| YOLO11n-pose and YOLO11n-seg (`.hbm`, bundled with the image) | body keypoints and person mask |
+| `arm_p7_sdk` 1.2.8, `pyorbbecsdk2` 2.1.3 | arm (gRPC) and camera |
+| Python 3.10, NumPy, SciPy, OpenCV | 3D fusion, IK, planning, analysis |
+| Model Context Protocol (`mcp` 2.3) | our MCP server for AI assistants |
+| D-Robotics hackathon CLI, RDK Docs MCP | official docs lookups and the check against the official pose sample |
+
+---
+
+## The story
+
+### Who we help and the problem we solve
 **Target users:** stroke survivors in upper-limb rehabilitation (sub-acute and chronic), and the therapists who
 supervise them – in rehab wards, community centres and, later, at home.
 
@@ -34,9 +64,15 @@ distances, left/right and up/down – with the difficulty adapted every repetiti
 
 ---
 
-## 2. How it works – perception → decision → execution
+### Our idea
+A robot arm is a patient, tireless assistant for exactly this task: it can hold a target anywhere in 3D, wait,
+and move it a little further the moment the patient is ready. The depth camera watches the whole body, so the coach
+can see *how* the patient reached, not just whether they did. We built that coach on the RDK S100P in three days.
 
-### Dataflow on the RDK S100P
+---
+
+## How it works
+
 Everything below runs on the board; no cloud. (Rendered by GitHub from the text below.)
 
 ```mermaid
@@ -67,7 +103,7 @@ flowchart LR
   LIVE --> MCP["MCP server<br/>for AI assistants"]
 ```
 
-### What the board actually sees (captured live on the RDK S100P, 2026-12-07)
+### What the board actually sees
 One camera frame of a seated person holding the left hand out, processed on the board by
 `tools/make_readme_figures.py` (the arm is not moved; its joint angles are read). Numbers in `docs/images/figures.json`.
 
@@ -83,25 +119,13 @@ the target search work with.*
 ![Aligned depth image with the person outline from the BPU](docs/images/depth_view.jpg)
 *Aligned depth from the Gemini 336L (0.7–4.0 m) with the BPU person outline.*
 
-### What the RDK S100P does
-- **BPU:** runs body pose and person segmentation on every camera frame (2.6 ms each in the benchmark; 5–10 ms including pre- and post-processing in the capture above).
-- **CPU (6 × Cortex-A78AE):** depth fusion into a 3D body, calibration check, target search in parallel on all
-  cores, the adaptive coach, movement analysis, 50 Hz arm streaming and all safety checks.
-- **Web server:** the live screen (camera with skeleton and target, 3D reach map, current move, movement quality,
-  on-board load) and the voice, viewed from any browser. Every instruction and label also has a Chinese line
-  (bundled Noto Sans SC subset, works offline). Voice clips are preloaded and play the moment a prompt appears;
-  the screen is silent in preview, after Stop, and after "Session complete".
-- **MCP server** (`tools/mcp_server.py`, Model Context Protocol over SSH stdio): any MCP-capable AI assistant can
-  ask the board *"how did today's session go?"* or *"which reach directions are weakest?"*. Tools:
-  `live_status`, `list_sessions`, `get_session`, `reach_history` (read-only) and `stop_session` (brakes the arm
-  where it is). **Starting motion is deliberately not exposed** – a session only starts from the live screen,
-  next to the arm.
-
-The pose pipeline follows D-Robotics' official S100 sample *Ultralytics YOLO11 pose on hbm_runtime*
-([RDK S docs](https://developer.d-robotics.cc/rdk_s_doc/Algorithm_Application/Python_Sample/Ultralytics_YOLO11_Pose)),
-found and checked with the official RDK Docs MCP. `tools/verify_pose_official.py` runs that official sample and our
-`pose.py` side by side on the board: identical keypoints (0.000 px difference) on the official test image and on
-our camera frame.
+### The live screen
+![The live screen during a real 12-repetition session on 12-06](docs/images/live_screen_session.png)
+*A real screenshot from a 12-repetition session on 12-06 (an earlier version of the screen; the "turn voice on"
+prompt sits in the middle). The 3D reach map shows 7 directions with start, now and best; below it the
+same-target start-vs-end table and the movement quality of the last reach; the footer shows the board's own load
+(BPU 23 %, CPU 41 %, body segmentation 8.9 ms, closest body 34 cm, 52 °C). Today's version adds a Chinese line
+under every instruction and label, Title Case text and the Start Session button.*
 
 ### A session, step by step
 1. **Preflight** – arm state, joint margins, brake creep; refuses (never e-stops) if anything is off.
@@ -123,7 +147,7 @@ our camera frame.
    sensor; touches faster than 0.3 s after the cue are ignored as not reactions.
 8. **Feedback** – "Sit back" (trunk lean), "Relax your shoulder" (shoulder hiking > 4 cm); after each touch a
    rotating praise line for a clean touch ("Great reach!", streaks at 3/5/10), a note for a touch with trunk lean,
-   "Nice try" for a miss (recorded clips, `praise.py`); level-ups, personal bests; if movement quality drops (slower, less smooth, more lean),
+   "Nice try" for a miss (recorded clips, `reachmate/coach/praise.py`); level-ups, personal bests; if movement quality drops (slower, less smooth, more lean),
    a 10 s rest and two easier targets.
 9. **Report** – per direction: start vs now vs best; same-target start-vs-end table; movement quality.
 
@@ -138,9 +162,43 @@ our camera frame.
 
 ---
 
-## 3. What was built at the event
+## The RDK S100P – what the board does
 
-**Existing foundation:** the BPU pose-model wrapper `pose.py` (adapted from D-Robotics' official YOLO11-pose
+- **BPU:** runs body pose and person segmentation on every camera frame (2.6 ms each in the benchmark; 5–10 ms including pre- and post-processing in the capture above).
+- **CPU (6 × Cortex-A78AE):** depth fusion into a 3D body, calibration check, target search in parallel on all
+  cores, the adaptive coach, movement analysis, 50 Hz arm streaming and all safety checks.
+- **Web server:** the live screen (camera with skeleton and target, 3D reach map, current move, movement quality,
+  on-board load) and the voice, viewed from any browser. Every instruction and label also has a Chinese line
+  (bundled Noto Sans SC subset, works offline). Voice clips are preloaded and play the moment a prompt appears;
+  the screen is silent in preview, after Stop, and after "Session complete".
+- **MCP server** (`tools/mcp_server.py`, Model Context Protocol over SSH stdio): any MCP-capable AI assistant can
+  ask the board *"how did today's session go?"* or *"which reach directions are weakest?"*. Tools:
+  `live_status`, `list_sessions`, `get_session`, `reach_history` (read-only) and `stop_session` (brakes the arm
+  where it is). **Starting motion is deliberately not exposed** – a session only starts from the live screen,
+  next to the arm.
+
+The pose pipeline follows D-Robotics' official S100 sample *Ultralytics YOLO11 pose on hbm_runtime*
+([RDK S docs](https://developer.d-robotics.cc/rdk_s_doc/Algorithm_Application/Python_Sample/Ultralytics_YOLO11_Pose)),
+found and checked with the official RDK Docs MCP. `tools/verify_pose_official.py` runs that official sample and our
+`reachmate/perception/pose.py` side by side on the board: identical keypoints (0.000 px difference) on the official test image and on
+our camera frame.
+
+**Measured on the board**
+
+| Stage | Result |
+|---|---|
+| YOLO11n-pose on the BPU | 2.65 ms per frame (p95 2.83 ms) |
+| YOLO11n-seg on the BPU | 2.56 ms per frame |
+| 3D body point cloud (CPU) | 12–14 ms |
+| Full pipeline together (camera + pose + seg + cloud) | 30 fps each (camera limit), CPU 27 %, BPU 6.5 %, 52 °C |
+| 3D target search, 60 candidates | 113 s on 1 core → 20 s on 6 cores (5.6×) |
+
+Comparison with published figures for a typical single-board computer: `reports/RDK_vs_other_SBCs.md`.
+
+---
+
+## What we built at the event
+**Existing foundation:** the BPU pose-model wrapper `reachmate/perception/pose.py` (adapted from D-Robotics' official YOLO11-pose
 sample). Everything else in this repository was built at the event.
 
 **Built on site (2026-12-05 → 12-07), all on the real hardware:**
@@ -169,8 +227,7 @@ sample). Everything else in this repository was built at the event.
 
 ---
 
-## 4. Results – how we prove it works
-
+## Results – how we prove it works
 ### Live sessions on the real arm (2026-12-06, 12 reps each, shadow mode)
 | Session | Touches | Clean success | Mean reaction | E-stops |
 |---|---|---|---|---|
@@ -188,17 +245,6 @@ sample). Everything else in this repository was built at the event.
 
 **2026-12-07, after recalibration:** final 3-rep check session 3/3 touches, mean reaction 3.06 s, trunk lean
 2.4 cm, 0 e-stops; calibration self-check 1.2 mm over 30 frames.
-
-### On-board performance (RDK S100P, measured)
-| Stage | Result |
-|---|---|
-| YOLO11n-pose on the BPU | 2.65 ms per frame (p95 2.83 ms) |
-| YOLO11n-seg on the BPU | 2.56 ms per frame |
-| 3D body point cloud (CPU) | 12–14 ms |
-| Full pipeline together (camera + pose + seg + cloud) | 30 fps each (camera limit), CPU 27 %, BPU 6.5 %, 52 °C |
-| 3D target search, 60 candidates | 113 s on 1 core → 20 s on 6 cores (5.6×) |
-
-Comparison with published figures for a typical single-board computer: `reports/RDK_vs_other_SBCs.md`.
 
 ### Calibration and measurement
 - Camera-to-arm calibration: arm-mesh ICP median 3.2 mm, tag error 0.8–3.4 mm across 5 poses; live start check
@@ -233,8 +279,7 @@ bystander safety zone using the BPU segmentation; functional grasp tasks with th
 
 ---
 
-## 5. Reproduce it
-
+## Build it yourself
 ### Hardware and connections
 | Part | Connection |
 |---|---|
@@ -285,26 +330,27 @@ Then ask e.g. *"Summarise the last three sessions and name the weakest direction
 
 Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
 
-### Repository map
+---
+
+## Code
 | Path | What |
 |---|---|
-| `tools/p7_rehab_session.py` | the session (preflight → calibration check → seat → reach → targets → adaptive reps → report) |
-| `adapt_core.py`, `reach_model.py` | adaptive coach and Bayesian reach model |
-| `hand_init.py`, `targets_personal.py`, `p7_ik.py`, `p7_kinematics.py`, `p7_motion_plan.py` | reach measurement, 3D target search, kinematics, path checks |
-| `servo_traj.py`, `servo_stream.py`, `preflight_check.py`, `p7_guard.py` | motion and safety |
-| `touch_detect.py` | touch from joint efforts |
-| `session_watch.py`, `hand_rest.py`, `movement_quality.py` | body tracking, rest/lean logic, movement quality |
-| `person_seg.py`, `body_cloud.py`, `body_monitor.py`, `rdk_load.py` | BPU segmentation, 3D body cloud, load monitor |
-| `tools/live_server.py`, `tools/live_page.html`, `live_state.py` | live screen |
-| `tools/mcp_server.py`, `tools/reach_mcp_data.py` | MCP server for AI assistants (read results, safe stop) |
-| `tools/make_readme_figures.py` | the live captures in `docs/images/` (perception, 3D body cloud, depth) |
-| `tools/verify_pose_official.py` | side-by-side check of `pose.py` against the official S100 YOLO11-pose sample |
-| `tests/` | 247 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
+| `reachmate/perception/` | camera stream, BPU pose (`pose.py`) and person segmentation (`person_seg.py`), 3D body cloud (`body_cloud.py`), patient watchers (`session_watch.py`, `hand_rest.py`), body monitor, calibration check |
+| `reachmate/motion/` | P7 kinematics and IK, path checks, guards, jerk-limited 50 Hz servo streaming, touch detection from joint efforts, simulated arm |
+| `reachmate/coach/` | reach measurement (`hand_init.py`), personalised 3D targets, Bayesian reach model, adaptive core, movement quality, spoken praise |
+| `reachmate/live/` | live-screen state, on-board load monitor, voice commands |
+| `tools/p7_rehab_session.py`, `tools/run_session.sh` | the session (preflight → calibration check → seat → reach → targets → adaptive reps → report) |
+| `tools/live_server.py`, `tools/live_page.html`, `tools/live_preview.py` | live screen (English + Chinese, recorded voice) and the between-sessions preview |
+| `tools/p7_calib_capture.py`, `tools/calib_fit_arm.py` | camera-to-arm calibration (arm-mesh ICP + ArUco tag) |
+| `tools/mcp_server.py`, `tools/reach_mcp_data.py` | MCP server for AI assistants (read results, safe stop, never start) |
+| `tools/sim_session.py` | full session against a simulated arm and patient |
+| `tools/make_readme_figures.py`, `tools/verify_pose_official.py`, `tools/bench_compute.py` | live captures in `docs/images/`, check against the official pose sample, on-board benchmark |
+| `tests/` | 247 automated tests |
+| `config.yaml`, `calib/` | arm limits, named poses, model path; calibration snapshots and arm meshes |
 
 ---
 
-## 6. Development process notes
-
+## Development process (AI-native)
 Required by the competition: at least one complete loop of *requirement → assisted code/strategy development →
 manual inspection and modification → real-machine verification*. Examples from this build (commits in this
 repository show each step):
@@ -318,7 +364,7 @@ repository show each step):
 | Calibration you can trust | ICP + tag fit, start self-check | silent 11 cm error found early → combined fit + automatic check | knocks detected twice, recalibrated to 0.5 mm |
 | Day-3 restart must be safe | morning checklist: copy calibration, brake-creep check, camera check | creep 4.7° on J4 → gravity-comp reset with the wrist held; a frame comparison showed the camera stand raised ≈ 7 cm → recalibration | tag check 1.2 mm live, 3/3 touches |
 | Therapists should query results with AI | MCP server over the existing session logs; read-only + safe stop, no start | MCP SDK 2.x renamed its server class and its anyio plugin broke the board's pytest → ported, plugin disabled in `pytest.ini`; board offline → wheels copied from the laptop | real MCP handshake over SSH: 5 tools listed, live status, sessions and reach history returned from the board |
-| Code must match the vendor's reference | RDK Docs MCP: search and read the official S100 YOLO11 pose and seg samples; compare with `pose.py` / `person_seg.py`; run both side by side | found the official sample passes its score threshold as NMS IoU while its docs say 0.7; we keep 0.7 and checked both variants | 0.000 px keypoint difference, same detections, on 2 images on the board |
+| Code must match the vendor's reference | RDK Docs MCP: search and read the official S100 YOLO11 pose and seg samples; compare with `reachmate/perception/pose.py` / `reachmate/perception/person_seg.py`; run both side by side | found the official sample passes its score threshold as NMS IoU while its docs say 0.7; we keep 0.7 and checked both variants | 0.000 px keypoint difference, same detections, on 2 images on the board |
 | Clear instructions, instant voice | hold-then-count reach measurement, praise lines, preloaded clips, Chinese line, silent preview | team saw counts announced before any reach, prompts spoken late or not at all, a second robotic voice; the simulator then exposed two more bugs (one bad keypoint reset the hold; the rest spot was re-measured while the hand was still out) | simulator: 3/3 reaches counted only after holding, praise and miss lines in order; 247 tests on the board |
 
 **Day 3:** adopted the official hackathon CLI and RDK Docs MCP; used them to verify the pose pipeline against
@@ -328,6 +374,6 @@ Detailed entries: `ai_dev_log/EVENT_LOG.md`. How AI took part at each stage: `ai
 
 ---
 
-## 7. Links
+## Links
 - Demo video (RedNote, #DDC2026 #DiguaRobot #SweetPotatoRobot #地瓜机器人): _[link]_
 - Benchmark report: `reports/RDK_vs_other_SBCs.md` · research: `reports/`, `research_notes/`

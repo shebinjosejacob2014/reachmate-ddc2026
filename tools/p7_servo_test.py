@@ -18,11 +18,11 @@ from dataclasses import replace
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from p7_first_motion import estop, load_p7_cfg, log, preflight, read_state, record_stop, require_not_moved, to_idle  # noqa: E402
-from p7_kinematics import tool_point  # noqa: E402
-from p7_motion_plan import config_problem, path_problem, wide_limits  # noqa: E402
+from reachmate.motion.p7_kinematics import tool_point  # noqa: E402
+from reachmate.motion.p7_motion_plan import config_problem, path_problem, wide_limits  # noqa: E402
 from p7_random_motion import approach_limits, runtime_limits  # noqa: E402
-from servo_stream import ServoSession  # noqa: E402
-from servo_traj import stopping_distance, time_to_reach  # noqa: E402
+from reachmate.motion.servo_stream import ServoSession  # noqa: E402
+from reachmate.motion.servo_traj import stopping_distance, time_to_reach  # noqa: E402
 
 MAX_VMAX = 10.0      # deg/s for this test
 AMAX = 20.0          # deg/s^2

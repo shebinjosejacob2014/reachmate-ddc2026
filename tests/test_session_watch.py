@@ -5,8 +5,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from reach_hand import Body3D  # noqa: E402
-from session_watch import keepout_gap, keepout_segments  # noqa: E402
+from reachmate.perception.reach_hand import Body3D  # noqa: E402
+from reachmate.perception.session_watch import keepout_gap, keepout_segments  # noqa: E402
 
 BODY = Body3D(points={"nose": np.array([0.0, 1.0, 0.6]), "l_sho": np.array([-0.18, 0.95, 0.4]),
                       "r_sho": np.array([0.18, 0.95, 0.4]), "l_hip": np.array([-0.15, 0.95, -0.1]),

@@ -19,12 +19,12 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-import targets_personal as tp
-from p7_ik import solve
-from p7_kinematics import capsules, fk_points
-from p7_motion_plan import config_problem, path_problem
-from reach_hand import hand_target
-from session_watch import keepout_gap
+from reachmate.coach import targets_personal as tp
+from reachmate.motion.p7_ik import solve
+from reachmate.motion.p7_kinematics import capsules, fk_points
+from reachmate.motion.p7_motion_plan import config_problem, path_problem
+from reachmate.perception.reach_hand import hand_target
+from reachmate.perception.session_watch import keepout_gap
 
 HAND_EXT_M = 0.09          # hand centre beyond the wrist along the forearm
 TIP_BEYOND_TCP_M = 0.028   # fingertips past the TCP along the gripper axis (FK)
@@ -69,10 +69,10 @@ def swing(a, b) -> float:
 
 def forearm_gap(caps, body) -> float:
     """Smallest gap between ANY arm part (gripper included) and the resting forearms or thighs (the lap)."""
-    from p7_kinematics import _segment_distance
+    from reachmate.motion.p7_kinematics import _segment_distance
 
     gaps = [_segment_distance(a, b, p, q) - r - rb for _, a, b, r in caps
-            for label, p, q, rb in __import__("session_watch").keepout_segments(body)
+            for label, p, q, rb in __import__("importlib").import_module("reachmate.perception.session_watch").keepout_segments(body)
             if label.endswith("forearm") or label.endswith("thigh")]
     return min(gaps) if gaps else float("inf")
 
@@ -155,7 +155,7 @@ def check_legs(legs, lim, body, may: str, log) -> Optional[str]:
 
 
 def plan(body_pts, side: str, deg_now, seeds, ranges, lim, log) -> Dict:
-    from reach_hand import Body3D
+    from reachmate.perception.reach_hand import Body3D
 
     body = Body3D(points=body_pts)
     keys = (f"{side}_wrist", f"{side}_elbow")

@@ -9,7 +9,7 @@ from typing import Dict, Sequence
 
 import numpy as np
 
-from p7_kinematics import _segment_distance
+from reachmate.motion.p7_kinematics import _segment_distance
 
 ARM_ORIGIN = np.array([0.0, 0.0, 0.35])   # approach direction is taken from here toward the hand
 HEAD_RADIUS = 0.12                          # around the nose keypoint

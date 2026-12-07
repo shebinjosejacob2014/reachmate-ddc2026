@@ -17,10 +17,10 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path[:0] = [ROOT, os.path.dirname(os.path.abspath(__file__))]
-import body_cloud as bc  # noqa: E402
-import calib_check  # noqa: E402
-from p7_kinematics import capsules  # noqa: E402
-from person_seg import PersonSegmenter  # noqa: E402
+from reachmate.perception import body_cloud as bc  # noqa: E402
+from reachmate.perception import calib_check  # noqa: E402
+from reachmate.motion.p7_kinematics import capsules  # noqa: E402
+from reachmate.perception.person_seg import PersonSegmenter  # noqa: E402
 
 
 def camera_busy() -> bool:
@@ -41,7 +41,7 @@ def grab(a):
         raise SystemExit("camera in use by a session/preview - use --npz")
     import math
     from arm_p7_sdk import AirbotClient
-    from camera_stream import CameraStream
+    from reachmate.perception.camera_stream import CameraStream
     from p7_first_motion import load_p7_cfg
     p7 = load_p7_cfg()
     with AirbotClient(host=p7["host"], port=p7["port"], client_name="reach-coach-status") as c:
@@ -86,7 +86,7 @@ def main():
     # seg + pose alternating on the same frame (both models on the BPU, one thread)
     try:
         import yaml
-        from pose import PoseEstimator
+        from reachmate.perception.pose import PoseEstimator
         pe = PoseEstimator(yaml.safe_load(open(os.path.join(ROOT, "config.yaml"))))
         pe.detect(bgr)
         t0 = time.perf_counter()

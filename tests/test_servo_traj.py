@@ -5,7 +5,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from servo_traj import TrajState, step, stopping_distance, time_to_reach  # noqa: E402
+from reachmate.motion.servo_traj import TrajState, step, stopping_distance, time_to_reach  # noqa: E402
 
 DT, VMAX, AMAX = 0.02, 10.0, 20.0
 A = (90.0, -47.0, 0.0, -57.0, -90.0, 40.0, 0.0)
@@ -87,7 +87,7 @@ def test_short_move_never_overshoots():
 
 
 # ---------------- S-curve (jerk-limited) ----------------
-from servo_traj import step_smooth  # noqa: E402
+from reachmate.motion.servo_traj import step_smooth  # noqa: E402
 
 JMAX = 40.0
 
