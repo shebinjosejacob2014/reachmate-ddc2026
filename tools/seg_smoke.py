@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Smoke test + timing for person segmentation on the BPU and the 3D body cloud. Never touches the arm.
 
-  python tools/seg_smoke.py --npz calib/captures_20261206b/center0.npz   # saved frame (bgr + depth + K + deg)
+  python tools/seg_smoke.py --npz <calibration capture .npz>   # saved frame (bgr + depth + K + deg)
   python tools/seg_smoke.py --live                                         # camera, only if no session uses it
 Saves logs/images/seg_overlay.jpg: person mask + cloud points coloured by distance to the arm
 (red < 10 cm, orange < 20 cm, green further) and prints timings as JSON (also logs/bench_seg.json).

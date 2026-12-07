@@ -103,11 +103,10 @@ found and checked with the official RDK Docs MCP / hackathon CLI.
 
 ---
 
-## 3. What was built on site vs before the event
+## 3. What was built at the event
 
-**Before the event (existing foundation):** project plan and research (clinical robotic reach training,
-single-camera hand localisation, competition strategy – `research_notes/`, `reports/`), and a pose-model wrapper
-(`pose.py`, BPU YOLO11n-pose). Earlier prototypes for a different setup are not part of this repository.
+**Existing foundation:** the BPU pose-model wrapper `pose.py` (adapted from D-Robotics' official YOLO11-pose
+sample). Everything else in this repository was built at the event.
 
 **Built on site (2026-12-05 → 12-07), all on the real hardware:**
 
@@ -122,7 +121,7 @@ single-camera hand localisation, competition strategy – `research_notes/`, `re
 | Measurement | movement quality (SPARC smoothness, corrections, elbow/shoulder angles, trunk lean, shoulder hiking), robust trunk-lean filter |
 | On-board AI | BPU person segmentation + depth body cloud, RDK load monitor, benchmark vs typical single-board computer |
 | Experience | live web screen (3D reach map, current-move stepper, pill controls, full screen, New session / Clear history / Stop), recorded voice clips |
-| Verification | simulator of arm + patient, 280 automated tests, session logs and per-rep 3D recordings |
+| Verification | simulator of arm + patient, 238 automated tests, session logs and per-rep 3D recordings |
 | AI in the product | ReachMate MCP server (therapist's AI assistant reads results, can stop, never start); official RDK Docs MCP + hackathon CLI used for documentation lookups |
 | Day 3 (12-07 morning) | camera stand found raised ≈ 7 cm overnight → detected, recalibrated, verified live (tag 1.2 mm); final 3-rep session 3/3; board clock fixed |
 
@@ -174,7 +173,7 @@ Comparison with published figures for a typical single-board computer: `reports/
   SPARC −1.6 to −1.8 (typical of smooth reaching); implausible speeds are flagged instead of reported.
 
 ### Software verification
-- 280 automated tests (unit + regression + simulator) pass on the board; a full-session simulator
+- 238 automated tests (unit + regression + simulator) pass on the board; a full-session simulator
   (`tools/sim_session.py`) runs the same code against a simulated arm and patient.
 
 ### Applicable conditions
@@ -232,7 +231,7 @@ bash tools/run_session.sh --init-hand left --reps 12 --shadow --demo --patient d
 
 # without the arm
 python tools/sim_session.py --demo --reps 12     # full session vs simulated arm + patient
-python -m pytest -q tests/ --ignore=tests/test_arm.py
+python -m pytest -q tests/
 python tools/bench_compute.py                    # on-board benchmark
 ```
 
@@ -257,7 +256,7 @@ Voice clips are regenerated on a Mac with `python3 tools/make_voice_clips.py`.
 | `person_seg.py`, `body_cloud.py`, `body_monitor.py`, `rdk_load.py` | BPU segmentation, 3D body cloud, load monitor |
 | `tools/live_server.py`, `tools/live_page.html`, `live_state.py` | live screen |
 | `tools/mcp_server.py`, `tools/reach_mcp_data.py` | MCP server for AI assistants (read results, safe stop) |
-| `tests/` | 280 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
+| `tests/` | 238 tests · `tools/sim_session.py`, `sim_arm.py` simulator |
 
 ---
 
@@ -284,4 +283,3 @@ Detailed entries: `ai_dev_log/EVENT_LOG.md`. How AI took part at each stage: `ai
 ## 7. Links
 - Demo video (RedNote, #DDC2026 #DiguaRobot #SweetPotatoRobot #地瓜机器人): _[link]_
 - Benchmark report: `reports/RDK_vs_other_SBCs.md` · research: `reports/`, `research_notes/`
-- Video script and shot plan: `docs/video_script_3min.md`

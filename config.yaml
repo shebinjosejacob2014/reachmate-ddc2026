@@ -1,29 +1,5 @@
-# Rehab Reach Coach - all constants and thresholds live here.
-network:
-  x5_ip: 192.168.1.8
-  pi_ip: 192.168.1.9
-  pi_user: er
-  pi_port: 9000
-
-arm:
-  model: myCobot 280 Pi
-  pymycobot_version: "4.0.0"     # must match the Pi
-  speed_cap: 70                   # person may be present (operator decision 2026-11-25; spec said 30). safety.py ceiling 70
-  bench_speed_cap: 70             # bench mode only (no person, vision off); safety.py ceiling 100
-  home_angles: [0, 0, 0, 0, 0, 0]  # approved 2026-11-25: arm straight up
-  # myCobot 280 firmware joint ranges (deg); safety.py shrinks them by joint_margin_deg
-  joint_limits_deg:
-    - [-168, 168]
-    - [-135, 135]
-    - [-150, 150]
-    - [-145, 145]
-    - [-165, 165]
-    - [-180, 180]
-  joint_margin_deg: 10
-  socket_timeout_s: 2.0
-  move_timeout_s: 20.0            # give up waiting for a move after this long, then stop()
-
-p7:                               # AIRBOT P7 (event arm), Ethernet gRPC; read with SafetyConfig.from_config(cfg, "p7")
+# ReachMate - arm, pose model and session constants.
+p7:                               # AIRBOT P7, Ethernet gRPC
   host: 192.168.25.201            # S100P eth1 carries 192.168.25.100/24
   port: 50071
   speed_cap: 30                   # not used for P7 motion yet (P7 uses velocity_scaling_factor 0.01-1.0)
@@ -96,58 +72,8 @@ p7:                               # AIRBOT P7 (event arm), Ethernet gRPC; read w
     - [-40, 40]
     - [-85, 65]
 
-safety:
-  wrist_target_min_dist_m: 0.15
-  max_frame_age_s: 0.5
-  workspace_box: null             # set in Phase 4 (arm base frame, mm)
-  min_height_mm: null             # set in Phase 4
-  rest_zone: null                 # set in Phase 4
-
-camera:
-  type: usb_mono                  # usb_mono now (2026-11-25); stereo later
-  model: "Jieli 1224:2a25 GENERAL Webcam (fixed focus, no v4l2 controls)"
-  device: /dev/v4l/by-id/usb-Jieli_Technology_USB_PHY_2.0-video-index0   # stable across replug (videoN changes)
-  width: 1280
-  height: 720
-  fps: 30
-  calib_file: calib/mono.yaml
-
 pose:
-  model_path: /opt/hobot/model/s100/basic/yolo11n_pose_nashe_640x640_nv12.hbm   # S100P (X5: yolo11n_pose_bayese_640x640_nv12.bin)
+  model_path: /opt/hobot/model/s100/basic/yolo11n_pose_nashe_640x640_nv12.hbm   # RDK S100P
   kpt_conf_min: 0.5
   score_thres: 0.4
   nms_thres: 0.7
-
-coach:
-  touch_dist_m: 0.08              # (stereo plan, unused by coach_touch)
-  touch_hold_s: 0.2
-  reach_timeout_s: 8
-  trunk_lean_m: 0.06              # (stereo plan, unused by coach_touch)
-  language: en                    # en | zh
-  # coach_touch.py (touch sensor + mono camera)
-  reps: 10
-  nearest_file: calib/nearest.yaml   # from tools/visual_approach.py
-  trunk_lean_frac: 0.15           # shoulder-mid shift toward target > 15% shoulder width = compensated
-  rest_gap_sw: 0.5                # hands at rest: wrist >= 0.5 shoulder widths from target in image (0.6 was 3 px too strict at rest)
-  elbow_gap_sw: 0.15              # ...and elbow >= 0.15 sw (nearest target sits beside the resting elbow)
-  level_step_up: 0.2              # hit -> target 20% further toward READY
-  level_step_down: 0.2
-  directions: {mid: 0, high: 10, low: -12}   # J3 offset (deg); at the bent nearest pose +J3 raises the flange (trial: -12 gave z 160 < mid 180)
-
-voice:
-  enabled: true
-
-touch:
-  pin: 19                         # Atom G19 <- touch module SIG (module powered from Atom 3V3)
-  active_level: 1                 # idle 0, touched 1
-  debounce_s: 0.05
-
-approach:                         # camera-guided approach (tools/visual_approach.py)
-  min_z_mm: 120                   # flange never below this (arm base frame)
-  gap_forearms: 1.0               # stop one forearm length (elbow-wrist px) from the wrist
-  goal_tol_px: 25
-  hand_move_px: 60                # wrist moving more than this between steps -> stop (pose jitter ~15-27 px)
-  ready_angles: [0, -30, 60, -30, 0, 0]   # bent start pose (J4 = -(J2+J3) keeps LED facing camera)
-
-teach:
-  cancel_hold_s: 10               # hold the touch sensor this long to cancel hand-teaching

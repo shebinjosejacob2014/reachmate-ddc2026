@@ -1,5 +1,4 @@
-"""Per-direction psychometric reach model (Psi / QUEST+ style grid posterior), as designed in
-plan/notes/P3_adaptive_coach.md section 1.
+"""Per-direction psychometric reach model (Psi / QUEST+ style grid posterior).
 
 Distance d is a FRACTION of the measured comfortable reach (1.0 = the initialiser's touch point).
   P(clean touch | d) = gamma + (1 - gamma - lam) / (1 + exp((d - theta) / s))

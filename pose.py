@@ -1,4 +1,4 @@
-"""YOLO11-pose on the RDK X5 / S100 BPU (hbm_runtime), based on the official sample
+"""YOLO11-pose on the RDK S100P BPU (hbm_runtime), based on the official sample
 /app/pydev_demo/04_pose_sample/01_ultralytics_yolo11_pose (pre/post-processing reused).
 
 Returns the main person's COCO-17 keypoints in image pixels + confidences.

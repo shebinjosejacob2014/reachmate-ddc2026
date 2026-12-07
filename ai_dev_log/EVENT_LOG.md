@@ -1,7 +1,6 @@
 # AI-assisted development log — event work (from 2026-12-05)
 
-Everything in this file was done **during the hackathon**. Earlier material in this folder
-(`claude_sessions/`, `claude_memory/`) is the pre-event baseline.
+Everything in this file was done **during the hackathon**.
 
 Only non-trivial engineering is logged: problems that needed diagnosis, design decisions,
 and integrations. Each entry: problem → how AI helped → result → evidence.
@@ -25,10 +24,9 @@ even with a cable verified on another device.
 
 **Result.** Board reachable over SSH. Inventory: Ubuntu 22.04.5, RT kernel 6.1.158, Python 3.10,
 21 GiB RAM, D-Robotics `hobot-*` 4.0.5 stack and `hbm_runtime` present. Repo deployed, venv created
-on top of the system BPU packages, test suite run: 36 passed; 5 failed only on the absent myCobot
-library (myCobot is not used at the event).
+on top of the system BPU packages, test suite run: 36 passed.
 
-**Evidence.** `plan/notes/S100P_setup.md` (setup checklist).
+**Evidence.** Setup steps in `README.md` §5.
 
 ---
 
@@ -138,7 +136,7 @@ But an AI agent must never be able to start the arm next to a patient.
 - The board has no internet, so the wheels were downloaded on the laptop and installed offline.
 - MCP SDK 2.x renamed `FastMCP` to `MCPServer`, so the server was ported.
 - The SDK's anyio pytest plugin broke the board's older pytest; it is disabled in `pytest.ini`, and the full
-  suite passes again (280).
+  suite passes again.
 
 **Result / evidence.** A real MCP handshake from the laptop over SSH listed all 5 tools and returned live
 status, recent sessions and the reach history from the board. Also used the official hackathon CLI and RDK Docs

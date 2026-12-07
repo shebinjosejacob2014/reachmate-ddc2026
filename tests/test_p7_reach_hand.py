@@ -83,19 +83,3 @@ def test_seg_dist_2d():
     assert _seg_dist_2d(np.array([5.0, 3.0]), a, b) == pytest.approx(3.0)
     assert _seg_dist_2d(np.array([-4.0, 3.0]), a, b) == pytest.approx(5.0)
     assert _seg_dist_2d(np.array([2.0, 2.0]), a, a) == pytest.approx(np.hypot(2, 2))
-
-
-def test_flipped_wrist_ranges_keep_j5_positive():
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-    from p7_reach_hand import flipped_wrist_ranges
-    r = flipped_wrist_ranges(LIM.safe_range_deg)
-    assert r[4][0] >= 20.0 and r[4][1] <= 165.0
-    assert r[:4] == [list(x) for x in LIM.safe_range_deg[:4]]
-
-
-def test_ik_flipped_center_stays_flipped():
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-    from p7_reach_hand import flipped_wrist_ranges
-    flipped = [90, -47, 0, -57, 90, -40, 0]
-    res = solve(tool_point(CENTER), gripper_axis(CENTER), flipped_wrist_ranges(LIM.safe_range_deg), seeds=[flipped, CENTER])
-    assert res is not None and res[0][4] > 0

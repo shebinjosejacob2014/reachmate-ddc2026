@@ -1,5 +1,5 @@
 """Adaptive rehab core: per-direction reach models + session structure + progression ladder + visible events.
-Design: plan/notes/P3_adaptive_coach.md (Psi model, 80% challenge point, clean-hit gating, ladder, probes).
+Design: Psi model, 80% challenge point, clean-hit gating, ladder, probes.
 
 Pool: safe 3D targets (hand_init.workspace_targets(return_all=True)) grouped by DIRECTION ("az+15 el+11") with
 DISTANCE levels (fraction of the measured comfortable reach).
