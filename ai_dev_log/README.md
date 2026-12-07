@@ -1,27 +1,28 @@
-# AI-assisted development log
+# AI-native development record
 
-The hackathon asks teams to **show how AI was used during development**. This folder holds the raw
-record of building Reach Coach with Claude Code (Anthropic), working as a pair-programmer over SSH
-on the RDK X5 and the myCobot's Raspberry Pi.
+The hackathon asks every team to show **requirement → AI-assisted development → manual inspection and
+modification → real-machine verification**. This folder is that record for ReachMate.
 
 | Path | What |
 |---|---|
-| `EVENT_LOG.md` | **Event work (from 2026-12-05):** curated log of complex developments done with AI during the hackathon. |
-| `claude_sessions/<id>.jsonl` | Full Claude Code session transcript (JSON Lines: prompts, reasoning summaries, tool calls, outputs). |
-| `claude_sessions/<id>/subagents/` | Transcripts of research sub-agents (stroke-recovery evidence, hardware research). |
-| `claude_sessions/<id>/tool-results/` | Large tool outputs saved during the session. |
-| `claude_memory/` | Claude's persistent project notes (setup, firmware quirks, user decisions). |
+| `EVENT_LOG.md` | Curated log of the non-trivial work done during the event (2026-12-05 → 12-07): problem → how AI helped → what we checked or corrected by hand → result on the real arm → evidence. Failures are recorded too. |
+| `../README.md` §6 | One-table summary of the same loops. |
+| git history | Every change is a commit; most commit messages carry the measured result that justified it. |
 
-Privacy: the user's e-mail address was replaced with `<user-email>`. The transcript contains camera
-snapshots of the developer; **keep this repository private** or strip images before publishing.
+## How AI took part, stage by stage
 
-## Highlights worth showing judges
-- Found that myCobot firmware 6.2 never acks move/stop/LED commands, so pymycobot re-sent each move 3x
-  (stutter) and the stock socket server added 0.5 s delays (late e-stop). Fixed client + patched server.
-- Found that pymycobot's bare `except:` swallows signal-handler exceptions, so Ctrl+C/hangup did not stop
-  a session. Redesigned aborts as a flag checked in `Arm._call`.
-- Disabled an armed factory burn-in program that started on every boot.
-- Calibration-free camera-guided arm approach (LED blink marker + online image Jacobian).
-- Evidence review of stroke upper-limb rehabilitation (`/reports`, research notes) used to set design parameters.
+| Stage | AI involvement | Human / real-machine check |
+|---|---|---|
+| Requirements and evidence | A coding agent (Claude Code, in the terminal) ran parallel research sub-agents on stroke reach training, single-camera hand localisation and the safety standards (ISO/TS 15066) → `reports/`, `research_notes/` | Team chose the design parameters from the cited sources |
+| Code and strategy | Kinematics, motion planning, calibration fit, touch detection, adaptive core, live screen - written with the agent over SSH on the RDK S100P | Every motion step proposed first and run only after an explicit go; nothing moved unattended |
+| Inspection and correction | Agent read logs, recordings and camera frames to find root causes (e.g. a bystander tracked as the patient, keypoint jitter faking speed, a knocked camera) | Team reviewed each diagnosis on the hardware; wrong claims were retracted in the log |
+| Verification | 280 automated tests + a simulator; live sessions on the real arm | Sessions with a seated person: 3/3 and 90/96 touches, 0 e-stops |
+| AI inside the product | **ReachMate MCP server** (`tools/mcp_server.py`): a therapist's AI assistant can ask for live status, session results and the weakest reach directions, and can stop a session - it can never start motion | Tested against real session logs on the board |
 
-Snapshot taken 2026-12-02; refresh with the commands in `plan/PLAN.md` (Phase P5).
+## Not published
+Raw agent transcripts (`claude_sessions/`, `claude_memory/`) stay local: they contain camera snapshots of
+people at the venue. The curated log above quotes the parts that matter; the full transcripts can be shown
+to the judges on site.
+
+Pre-event baseline: an earlier prototype on a different arm and board (not in this repository) and the
+research notes. Everything else was built at the event.

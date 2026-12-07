@@ -50,3 +50,97 @@ completed exactly on target with 0.0 mm drop, but J4 ended 0.01° from the watch
 this fold can't be lifted with fixed orientation, which shaped the next step.
 
 **Evidence.** `tools/p7_first_motion.py`, `p7_guard.py`, `tests/test_p7_guard.py`.
+
+---
+
+## 2026-12-06 · Coach voice: one speaker, no echo (a design that was tried and dropped)
+
+**Problem.** Spoken guidance is essential for a patient who must look at the arm, not a screen. The first
+version spoke live from the laptop; the team rejected it, because the voice must come from the screen the
+patient faces. Moving the voice into the web page then caused an echo: every open copy spoke the same line.
+
+**How AI helped.** Pre-rendered natural voice clips once (`tools/make_voice_clips.py`), served them from the board,
+and traced the echo to several open tabs each polling the same state. Fix: the tabs elect a single speaker over
+a `BroadcastChannel`; guidance is rate-limited (at most once a minute, one sound at a time).
+
+**Manual check / correction.** The team listened with two tabs open and reported the echo; after the fix,
+no further echo across a full session.
+
+**Result / evidence.** Commits `ea4484f` → `6db4083` → `f96c3d1` → `b433f2e` (the dropped approach is kept in
+history on purpose).
+
+---
+
+## 2026-12-06 · Live posture warnings, and a bystander counted as "lean"
+
+**Problem.** Stroke patients compensate with the trunk or shoulder instead of extending the arm; rehabilitation
+guidance says such reaches should not count. Early logs also showed a 58 cm "trunk lean", physically impossible
+for a seated person.
+
+**How AI helped.** Diagnosed the 58 cm from the recorded keypoints: a person walking behind the patient had been
+tracked as the patient. Added a robust trunk filter and seat check, then a live red banner + voice when trunk lean
+exceeds the gate (5 → 3 cm) or the shoulder hikes more than 10 cm; such touches are not counted.
+
+**Manual check / correction.** Thresholds checked against real recordings before enabling; regression tests for
+the bystander case and for small movements that must *not* warn (`tests/test_lean_watch.py`).
+
+**Result.** Live run with 6 warnings, leaning touches excluded from the score; 0 false warnings in the final
+check session (trunk 2.4 cm). Commit `a320d31`.
+
+---
+
+## 2026-12-06 · Rest pose with the gripper straight down: where the model search failed
+
+**Problem.** Overnight the arm must rest safely, gripper pointing down, away from end stops, without hitting
+itself or the table.
+
+**How AI helped.** A model-based search over thousands of joint configurations (kinematics, self-collision,
+margins). It only reached 46°, 66° and 71° downward.
+
+**Manual check / correction.** The team suggested turning J7 first and then J6 by hand-chosen steps. The search
+had missed it because its grid never sampled J7 near −80°. The suggested pose reached ≈ 90° down with ≥ 8° from
+every end stop, checked step by step on the real arm.
+
+**Result / evidence.** `night_park_flip_j7` in `config.yaml`; commits `8ac7644` → `a109a77`. Lesson recorded:
+a coarse search grid can hide the best answer, so check it against human intuition.
+
+---
+
+## 2026-12-07 · Day-3 restart: creep and a moved camera caught before any session
+
+**Problem.** After an overnight power-off the setup can't be assumed unchanged.
+
+**How AI helped.** A read-only morning check: copy the calibration from the board, compare joint angles with the
+recorded last stop, compare a fresh camera frame with the last calibration frame.
+- J4 had crept 4.7° (limit 1.5°): a 3 s gravity-compensation reset with the wrist held.
+- The image-shift estimate was unreliable (correlation 0.07), so the frames were compared by eye: the camera
+  stand had been raised. New fit: the camera had moved ≈ 72 mm and 1.3°.
+
+**Manual check / correction.** Each motion step was approved by the operator; the board's clock was found
+stuck in 2025 (mislabelled logs) and set from the laptop.
+
+**Result / evidence.** Calibration self-check 1.2 mm live; final session 3/3 touches, 0 e-stops.
+`calib/T_cam_base_20261207.json`.
+
+---
+
+## 2026-12-07 · ReachMate MCP server: AI inside the product, without giving it the arm
+
+**Problem.** A therapist should be able to ask an AI assistant about a patient's progress in plain language.
+But an AI agent must never be able to start the arm next to a patient.
+
+**How AI helped.** Designed a Model Context Protocol server over the logs the session already writes:
+`live_status`, `list_sessions`, `get_session`, `reach_history` (weakest direction first) and `stop_session`
+(the same safe brake as the page's Stop button). There is deliberately no start tool. Inputs are validated
+(no path tricks); the data layer was tested first (8 tests).
+
+**Manual check / correction.** Three real-world problems, each fixed and verified:
+- The board has no internet, so the wheels were downloaded on the laptop and installed offline.
+- MCP SDK 2.x renamed `FastMCP` to `MCPServer`, so the server was ported.
+- The SDK's anyio pytest plugin broke the board's older pytest; it is disabled in `pytest.ini`, and the full
+  suite passes again (280).
+
+**Result / evidence.** A real MCP handshake from the laptop over SSH listed all 5 tools and returned live
+status, recent sessions and the reach history from the board. Also used the official hackathon CLI and RDK Docs
+MCP (both installed and self-checked) to confirm that our pose pipeline matches D-Robotics' official
+YOLO11-pose sample for the S100. `tools/mcp_server.py`, `tools/reach_mcp_data.py`, `tests/test_mcp_server.py`.
