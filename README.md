@@ -1,5 +1,7 @@
 # ReachMate – an adaptive robotic reach coach for stroke rehabilitation
 
+**English** · [中文](README.zh-CN.md)
+
 **Team Coders Cafe · D-Robotics Hackathon 2026 (地瓜机器人黑客松) at DDC 2026, Shanghai**
 
 A robot arm that coaches stroke survivors through reach-and-touch therapy. It measures each patient's reach with a
